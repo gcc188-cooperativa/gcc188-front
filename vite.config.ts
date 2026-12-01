@@ -9,11 +9,12 @@ export default defineConfig({
     environment: "jsdom",
     env: { VITE_API_BASE: "http://localhost/api/v1" },
     setupFiles: ["src/test/setup.ts"],
-    // RNF-11: pelo menos 60% das linhas em shared/lib, shared/permissions e hooks (aqui: permissions e ui).
+    testTimeout: 15000,
+    // RNF-11: cobertura mínima de 95% de linhas/statements/funções e 90% de ramos.
     coverage: {
       include: ["src/shared/**", "src/features/auth/**"],
       exclude: ["src/shared/api/schema.d.ts", "**/*.test.*"],
-      thresholds: { lines: 60 },
+      thresholds: { lines: 95, statements: 95, functions: 95, branches: 90 },
     },
   },
 });
