@@ -39,4 +39,52 @@ describe("autenticação", () => {
     await u.click(screen.getByRole("button", { name: "Claro/escuro" }));
     expect(document.documentElement.getAttribute("data-theme")).toMatch(/dark|light/);
   });
+  it("troca senha no primeiro acesso", async () => {
+    renderApp(<App />, { porta: false });
+    await entrar("novo@coop.example", "senha-correta-123");
+    const u = userEvent.setup();
+    await u.type(await screen.findByLabelText(/Senha atual/), "senha-correta-123");
+    await u.type(screen.getByLabelText(/Nova senha/), "uma-senha-bem-longa-123");
+    await u.click(screen.getByRole("button", { name: "Salvar senha" }));
+    expect(await screen.findByText("Senha alterada.")).not.toBeNull();
+  });
+  it("mostra erro ao trocar senha inválida", async () => {
+    renderApp(<App />, { porta: false });
+    await entrar("novo@coop.example", "senha-correta-123");
+    const u = userEvent.setup();
+    await u.type(await screen.findByLabelText(/Senha atual/), "senha-correta-123");
+    await u.type(screen.getByLabelText(/Nova senha/), "curta");
+    await u.click(screen.getByRole("button", { name: "Salvar senha" }));
+    expect((await screen.findAllByText(/Use ao menos 12 caracteres/)).length).toBeGreaterThan(0);
+  });
+  it("altera senha pelo modal", async () => {
+    renderApp(<App />, { como: 1, porta: false });
+    const u = userEvent.setup();
+    await u.click(await screen.findByRole("button", { name: "Alterar senha" }));
+    await u.type(await screen.findByLabelText(/Senha atual/), "senha-correta-123");
+    await u.type(screen.getByLabelText(/Nova senha/), "uma-senha-bem-longa-123");
+    await u.click(screen.getByRole("button", { name: "Salvar senha" }));
+    expect(await screen.findByText("Senha alterada.")).not.toBeNull();
+  });
+  it("mostra erro no modal com senha inválida", async () => {
+    renderApp(<App />, { como: 1, porta: false });
+    const u = userEvent.setup();
+    await u.click(await screen.findByRole("button", { name: "Alterar senha" }));
+    await u.type(await screen.findByLabelText(/Senha atual/), "senha-correta-123");
+    await u.type(screen.getByLabelText(/Nova senha/), "curta");
+    await u.click(screen.getByRole("button", { name: "Salvar senha" }));
+    expect((await screen.findAllByText(/Use ao menos 12 caracteres/)).length).toBeGreaterThan(0);
+  });
+  it("faz logout", async () => {
+    renderApp(<App />, { como: 1, porta: false });
+    const u = userEvent.setup();
+    await u.click(await screen.findByRole("button", { name: "Sair" }));
+    expect(await screen.findByText("Entrar na cooperativa")).not.toBeNull();
+  });
+  it("limpa sessão ao evento sessao-expirada", async () => {
+    renderApp(<App />, { como: 1, porta: false });
+    await screen.findByText(/Entrou como/);
+    window.dispatchEvent(new Event("sessao-expirada"));
+    expect(await screen.findByText("Entrar na cooperativa")).not.toBeNull();
+  });
 });
