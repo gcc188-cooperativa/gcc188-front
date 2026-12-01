@@ -2,9 +2,13 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router-dom";
 import { describe, expect, it } from "vitest";
+import { http, HttpResponse } from "msw";
+import { server } from "../mocks/server";
 import { ADM, MOT, renderApp } from "../test/utils";
 import { CadastroForm } from "../shared/ui/cadastro";
+import { ClientesPage } from "./clientes/ClientesPage";
 import { CooperadosPage, cooperadosCfg } from "./cooperados/CooperadosPage";
+import { UsuariosPage } from "./usuarios/UsuariosPage";
 import { DespesaFormPage } from "./despesas/DespesaFormPage";
 import { PainelPage } from "./painel/PainelPage";
 import { RelatoriosPage } from "./relatorios/RelatoriosPage";
@@ -56,5 +60,86 @@ describe("despesas e relatórios", () => {
     renderApp(<PainelPage />, { como: ADM });
     expect(await screen.findByText(/aguarda a sua aprovação/)).not.toBeNull();
     expect(screen.getByText("Próximos vencimentos")).not.toBeNull();
+  });
+});
+
+describe("cadastros adicionais", () => {
+  it("filtra cooperados por busca e situação", async () => {
+    renderApp(<CooperadosPage />, { como: ADM });
+    const u = userEvent.setup();
+    await screen.findAllByText("Carlos Mendes");
+    await u.type(screen.getByLabelText("Buscar por nome ou matrícula"), "Carlos");
+    await u.selectOptions(screen.getByLabelText("Situação"), "true");
+    expect(screen.getAllByText("Ativo").length).toBeGreaterThan(0);
+  });
+  it("executa ação editar", async () => {
+    renderApp(<CooperadosPage />, { como: ADM });
+    const u = userEvent.setup();
+    await screen.findAllByText("Carlos Mendes");
+    await u.click((await screen.findAllByRole("button", { name: "Editar" }))[0]);
+  });
+
+  it("inativa um cooperado", async () => {
+    renderApp(<CooperadosPage />, { como: ADM });
+    const u = userEvent.setup();
+    await screen.findAllByText("Carlos Mendes");
+    await u.click((await screen.findAllByRole("button", { name: "Escolher outra ação" }))[0]);
+    await u.click(await screen.findByRole("menuitem", { name: "Inativar" }));
+    await u.click(await screen.findByRole("button", { name: "Confirmar" }));
+    expect(await screen.findByText("Carlos Mendes")).not.toBeNull();
+  });
+  it("filtra usuários por papel e situação", async () => {
+    renderApp(<UsuariosPage />, { como: ADM });
+    const u = userEvent.setup();
+    await screen.findAllByText("Marina Lopes");
+    await u.selectOptions(screen.getByLabelText("Papel"), "ADMINISTRADOR");
+    await u.selectOptions(screen.getByLabelText("Situação"), "true");
+    expect(screen.getAllByText("Ativo").length).toBeGreaterThan(0);
+  });
+  it("edita cooperado", async () => {
+    renderApp(
+      <Routes>
+        <Route path="/cooperados/:id/editar" element={<CadastroForm cfg={cooperadosCfg} />} />
+      </Routes>,
+      { como: ADM, rota: "/cooperados/1/editar" },
+    );
+    const u = userEvent.setup();
+    const nome = await screen.findByDisplayValue("Carlos Mendes");
+    await u.clear(nome);
+    await u.type(nome, "Carlos Editado");
+    await u.click(screen.getByRole("button", { name: "Salvar cadastro" }));
+    expect(await screen.findByText("Cadastro salvo.")).not.toBeNull();
+  });
+  it("cria cooperado com sucesso", async () => {
+    renderApp(
+      <Routes>
+        <Route path="/cooperados/novo" element={<CadastroForm cfg={cooperadosCfg} />} />
+      </Routes>,
+      { como: ADM, rota: "/cooperados/novo" },
+    );
+    const u = userEvent.setup();
+    await u.type(await screen.findByLabelText(/Nome completo/), "Paulo Nunes");
+    await u.type(screen.getByLabelText(/Matrícula/), "0099");
+    await u.type(screen.getByLabelText(/CPF/), "11122233344");
+    await u.type(screen.getByLabelText(/Data de ingresso/), "2026-01-10");
+    await u.type(screen.getByLabelText(/E-mail de acesso/), "novo.coop@coop.example");
+    await u.type(screen.getByLabelText(/Senha temporária/), "uma-senha-longa-1");
+    await u.click(screen.getByRole("button", { name: "Salvar cadastro" }));
+    expect(await screen.findByText("Cadastro salvo.")).not.toBeNull();
+  });
+  it("lista vazia de cooperados", async () => {
+    server.use(
+      http.get("*/api/v1/cooperados", () =>
+        HttpResponse.json({ content: [], page: 0, size: 20, total_elements: 0, total_pages: 0 }),
+      ),
+    );
+    renderApp(<CooperadosPage />, { como: ADM });
+    expect(await screen.findByText("Nada cadastrado ainda.")).not.toBeNull();
+  });
+  it("cliente/motorista lista clientes sem ações", async () => {
+    renderApp(<ClientesPage />, { como: MOT });
+    expect(
+      await screen.findAllByText("Transportes Alvorada").then((x) => x.length),
+    ).toBeGreaterThan(0);
   });
 });
