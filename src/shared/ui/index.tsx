@@ -2,12 +2,13 @@ import { Badge, Button } from "@mantine/core";
 import dayjs from "dayjs";
 import type { ReactNode } from "react";
 import { Icone } from "./icons";
+import { numero } from "./numero";
 
 const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
-export const reais = (v: number) => brl.format(v);
+export const reais = (v: unknown) => brl.format(numero(v));
 /** Exibe valor já calculado pela API (D39). `c` = classe de cor: b, d, t ou l. */
-export const Dinheiro = ({ v, c = "" }: { v: number; c?: string }) => (
-  <span className={`num ${c}`}>{brl.format(v)}</span>
+export const Dinheiro = ({ v, c = "" }: { v?: unknown; c?: string }) => (
+  <span className={`num ${c}`}>{brl.format(numero(v))}</span>
 );
 /** Datas AAAA-MM-DD não passam por new Date() para não deslocar o dia (UTC). */
 export const Data = ({ v }: { v?: string | null }) => (
@@ -67,13 +68,13 @@ export const PageHeader = ({
     <div className="acts">{actions}</div>
   </div>
 );
-export const Kpi = ({ i, l, v, c = "" }: { i: string; l: string; v: ReactNode; c?: string }) => (
+export const Kpi = ({ i, l, v, c = "" }: { i: string; l: string; v?: ReactNode; c?: string }) => (
   <div className="card">
     <div className={`vl ${c}`}>
       <Icone n={i} />
       {l}
     </div>
-    <div className={`val ${c}`}>{v}</div>
+    <div className={`val ${c}`}>{typeof v === "number" ? numero(v) : (v ?? "—")}</div>
   </div>
 );
 export const Nota = ({ children }: { children: ReactNode }) => (

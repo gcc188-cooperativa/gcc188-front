@@ -7,7 +7,7 @@ import { msgErro } from "../api/client";
 import { Acoes } from "./acoes";
 import { confirmar } from "./confirm";
 import { Campo, Seg, aplicarErros } from "./form";
-import { Data, Dinheiro, Paginacao, StatusBadge, rotuloStatus } from "./index";
+import { Data, Dinheiro, Kpi, Paginacao, StatusBadge, reais, rotuloStatus } from "./index";
 import { toast } from "./toast";
 import { Donut } from "./charts";
 import { Tabela } from "./tabela";
@@ -25,6 +25,22 @@ function render(ui: React.ReactNode) {
 describe("formatação pt-BR", () => {
   it("formata reais", () =>
     expect(render(<Dinheiro v={1200.5} />).container.textContent).toMatch(/R\$\s1\.200,50/));
+  it("não exibe NaN para valores ausentes ou inválidos", () => {
+    const { container } = render(
+      <>
+        <Dinheiro v={Number.NaN} />
+        <Dinheiro />
+        <Kpi i="coin" l="Valor" v={Number.NaN} />
+      </>,
+    );
+    expect(container.textContent).not.toMatch(/NaN/);
+    expect(container.textContent).toMatch(/R\$\s0,00/);
+    expect(container.textContent).toContain("0");
+    expect(reais(Number.POSITIVE_INFINITY)).toMatch(/R\$\s0,00/);
+  });
+  it("Kpi mostra traço quando o valor não é informado", () => {
+    expect(render(<Kpi i="coin" l="Valor" />).container.textContent).toContain("—");
+  });
   it("formata data sem deslocar o dia (D39)", () =>
     expect(render(<Data v="2026-12-01" />).container.textContent).toBe("01/12/2026"));
   it("mostra traço para data ausente", () =>
