@@ -5,6 +5,7 @@ import { useState } from "react";
 import { api, ok } from "../../shared/api/client";
 import { useCooperados } from "../../shared/api/opcoes";
 import { CATEGORIA, Data, Dinheiro, Kpi, Nota, PageHeader, StatusBadge } from "../../shared/ui";
+import { numero } from "../../shared/ui/numero";
 import { COR, Donut } from "../../shared/ui/charts";
 import { Tabela } from "../../shared/ui/tabela";
 import { useSession } from "../auth/session";
@@ -42,8 +43,10 @@ function Resumo({ q }: { q: Per }) {
       ),
   });
   if (!r) return null;
-  const liquido = r.a_repassar + r.repassado,
-    pct = Math.round((r.taxas_arrecadadas / (r.taxas_arrecadadas + liquido || 1)) * 100);
+  const liquido = numero(r.a_repassar) + numero(r.repassado),
+    pct = Math.round(
+      (numero(r.taxas_arrecadadas) / (numero(r.taxas_arrecadadas) + liquido || 1)) * 100,
+    );
   return (
     <>
       <div className="grid">
@@ -154,7 +157,7 @@ function Extrato({ q }: { q: Per }) {
           <div className="two">
             <Donut
               titulo="Divisão do bruto recebido"
-              centro={`${e.total_bruto ? Math.round((e.total_taxa / e.total_bruto) * 100) : 0}%`}
+              centro={`${numero(e.total_bruto) ? Math.round((numero(e.total_taxa) / numero(e.total_bruto)) * 100) : 0}%`}
               sub="é taxa"
               fatias={[
                 { nome: "Líquido", valor: e.total_liquido, cor: COR.l },
