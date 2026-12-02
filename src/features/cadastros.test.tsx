@@ -61,6 +61,23 @@ describe("despesas e relatórios", () => {
     expect(await screen.findByText(/aguarda a sua aprovação/)).not.toBeNull();
     expect(screen.getByText("Próximos vencimentos")).not.toBeNull();
   });
+  it("painel não exibe NaN quando indicadores vêm inválidos", async () => {
+    server.use(
+      http.get("*/api/v1/painel/indicadores", () =>
+        HttpResponse.json({
+          contratos_pendentes_aprovacao: null,
+          contratos_ativos: null,
+          pagamentos_a_receber: { quantidade: null, valor: null },
+          pagamentos_a_repassar: { quantidade: null, valor: null },
+          pagamentos_em_atraso: { quantidade: null, valor: null },
+          proximos_vencimentos: [],
+        }),
+      ),
+    );
+    renderApp(<PainelPage />, { como: ADM });
+    expect(await screen.findByText("A receber")).not.toBeNull();
+    expect(document.body.textContent).not.toMatch(/NaN/);
+  });
 });
 
 describe("cadastros adicionais", () => {
