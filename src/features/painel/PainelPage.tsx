@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { api, ok } from "../../shared/api/client";
 import { Data, Dinheiro, Kpi, Nota, PageHeader, Secao, StatusBadge } from "../../shared/ui";
+import { numero } from "../../shared/ui/numero";
 import { Acoes } from "../../shared/ui/acoes";
 import { Tabela, type Col } from "../../shared/ui/tabela";
 import { useSession } from "../auth/session";
@@ -22,7 +23,7 @@ export function PainelPage() {
   });
   if (!i) return null;
   type P = NonNullable<typeof i.proximos_vencimentos>[number];
-  const pend = i.contratos_pendentes_aprovacao ?? 0,
+  const pend = numero(i.contratos_pendentes_aprovacao, 0),
     prox = i.proximos_vencimentos ?? [];
   const cols: Col<P>[] = [
     {
@@ -61,7 +62,7 @@ export function PainelPage() {
           <Kpi i="hour" l="Aguardando aprovação" v={pend} />
         )}
         {i.contratos_ativos !== undefined && (
-          <Kpi i="play" l="Contratos ativos" v={i.contratos_ativos} />
+          <Kpi i="play" l="Contratos ativos" v={numero(i.contratos_ativos, 0)} />
         )}
         {i.pagamentos_a_receber && (
           <Kpi i="coin" l="A receber" v={<Dinheiro v={i.pagamentos_a_receber.valor} />} />
@@ -70,7 +71,7 @@ export function PainelPage() {
           <Kpi i="wallet" l="A repassar" v={<Dinheiro v={i.pagamentos_a_repassar.valor} />} c="l" />
         )}
         {i.pagamentos_em_atraso && (
-          <Kpi i="alert" l="Em atraso" v={i.pagamentos_em_atraso.quantidade} c="d" />
+          <Kpi i="alert" l="Em atraso" v={numero(i.pagamentos_em_atraso.quantidade, 0)} c="d" />
         )}
       </div>
       <Secao

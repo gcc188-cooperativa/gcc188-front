@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import { api, ok } from "../../shared/api/client";
 import { pode } from "../../shared/permissions";
 import { Data, Dinheiro, PageHeader, Paginacao, StatusBadge } from "../../shared/ui";
+import { numero } from "../../shared/ui/numero";
 import { COR, Donut } from "../../shared/ui/charts";
 import { Tabela, type Col } from "../../shared/ui/tabela";
 import { useSession } from "../auth/session";
@@ -125,10 +126,14 @@ export function PagamentosPage() {
           <Donut
             titulo="Divisão do valor recebido"
             fatias={[
-              { nome: "Líquido", valor: res.a_repassar + res.repassado, cor: COR.l },
+              {
+                nome: "Líquido",
+                valor: numero(res.a_repassar) + numero(res.repassado),
+                cor: COR.l,
+              },
               { nome: "Taxa", valor: res.taxas_arrecadadas, cor: COR.t },
             ]}
-            centro={`${Math.round((res.taxas_arrecadadas / (res.taxas_arrecadadas + res.a_repassar + res.repassado || 1)) * 100)}%`}
+            centro={`${Math.round((numero(res.taxas_arrecadadas) / (numero(res.taxas_arrecadadas) + numero(res.a_repassar) + numero(res.repassado) || 1)) * 100)}%`}
             sub="é taxa"
           />
         </div>

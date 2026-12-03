@@ -1,4 +1,5 @@
 import { Dinheiro } from "./index";
+import { numero } from "./numero";
 
 export type Fatia = { nome: string; valor: number; cor: string; op?: number };
 export const COR = { l: "var(--l)", t: "var(--t)", d: "var(--d)" };
@@ -15,7 +16,7 @@ export function Donut({
   centro: string;
   sub: string;
 }) {
-  const total = fatias.reduce((s, f) => s + f.valor, 0) || 1;
+  const total = fatias.reduce((s, f) => s + numero(f.valor), 0) || 1;
   let off = 25;
   return (
     <div className="card">
@@ -24,7 +25,7 @@ export function Donut({
         <svg
           viewBox="0 0 42 42"
           role="img"
-          aria-label={`${titulo}: ${fatias.map((f) => `${f.nome} ${f.valor}`).join(", ")}`}
+          aria-label={`${titulo}: ${fatias.map((f) => `${f.nome} ${numero(f.valor)}`).join(", ")}`}
         >
           <circle
             cx="21"
@@ -35,7 +36,7 @@ export function Donut({
             strokeWidth="5"
           />
           {fatias.map((f) => {
-            const k = (f.valor / total) * 100,
+            const k = (numero(f.valor) / total) * 100,
               o = off;
             off -= k;
             return (
@@ -76,7 +77,7 @@ export function Donut({
               <b>
                 <Dinheiro v={f.valor} />
               </b>{" "}
-              <span>{Math.round((f.valor / total) * 100)}%</span>
+              <span>{Math.round((numero(f.valor) / total) * 100)}%</span>
             </li>
           ))}
         </ul>
