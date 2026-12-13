@@ -1,0 +1,76 @@
+name: governance
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: governance-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  titulo-do-pr:
+    name: titulo-do-pr
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Validar título convencional do PR
+        uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            fix
+            docs
+            chore
+            ci
+            test
+            refactor
+            perf
+            build
+            revert
+          requireScope: false
+
+  commitlint:
+    name: commitlint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Validar commits do PR
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: npx commitlint --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
+
+  source-branch-guard:
+    name: source-branch-guard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validar origem do PR para master
+        if: github.event.pull_request.base.ref == 'master'
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          case "$HEAD_REF" in
+            develop|release-please--*)
+              echo "Origem permitida para master: $HEAD_REF"
+              ;;
+            *)
+              echo "::error::PRs para master devem vir de develop ou release-please--*; recebido: $HEAD_REF"
+              exit 1
+              ;;
+          esac
+      - name: PR fora de master
+        if: github.event.pull_request.base.ref != 'master'
+        run: echo "Base ${{ github.event.pull_request.base.ref }} não exige guarda de origem."
