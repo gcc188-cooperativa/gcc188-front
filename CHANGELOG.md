@@ -4,6 +4,22 @@ Todas as mudanças relevantes deste projeto são registradas neste arquivo. O hi
 abaixo usa apenas tags e commits existentes no repositório; as próximas versões são
 geradas pelo Release Please a partir de commits convencionais.
 
+## [0.3.0](https://github.com/gcc188-cooperativa/gcc188-front/compare/v0.2.0...v0.3.0) (2026-12-13)
+
+
+### Features
+
+* promoção da Sprint 2 com testes, correções de NaN e CI de container ([#53](https://github.com/gcc188-cooperativa/gcc188-front/issues/53)) ([1272f1e](https://github.com/gcc188-cooperativa/gcc188-front/commit/1272f1ef5ae55525aeefe7bc79ee942c35000e15))
+
+
+### Bug Fixes
+
+* **pagamentos:** evita NaN no resumo financeiro ([39fd59c](https://github.com/gcc188-cooperativa/gcc188-front/commit/39fd59c1e35ed2e85c4d571f69a2770d37c6bccb))
+* **painel:** evita NaN nos indicadores do dashboard ([965d806](https://github.com/gcc188-cooperativa/gcc188-front/commit/965d806f1d3dd72bfa8d76f6669e42939bfeaaf3))
+* **relatorios:** evita NaN em percentuais e roscas ([c6da9c0](https://github.com/gcc188-cooperativa/gcc188-front/commit/c6da9c0d48963c95b396da0932b35205a0cce650))
+* **ui:** adiciona conversão numérica segura contra NaN ([f37f2b2](https://github.com/gcc188-cooperativa/gcc188-front/commit/f37f2b21ea8d8cd50cf9521a9989edd66465db58))
+* **ui:** protege componentes de exibição contra NaN ([a162a5c](https://github.com/gcc188-cooperativa/gcc188-front/commit/a162a5c174cd63a148b25bf2690d4e758b175125))
+
 ## [0.2.0](https://github.com/gcc188-cooperativa/gcc188-front/compare/v0.1.0...v0.2.0) (2026-11-25)
 
 ### Features
