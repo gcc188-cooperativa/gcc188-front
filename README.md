@@ -31,21 +31,20 @@ pagamento em atraso, erros 409/422) e são os mesmos dos testes.
 
 O repositório segue um Git Flow adaptado:
 
-- `develop` é a linha de integração e recebe PRs de `feat/*`, `fix/*`, `docs/*`,
-  `chore/*`, `ci/*`, `test/*` e `hotfix/*`, integrados por _squash merge_.
+- `develop` é a linha de integração e o branch padrão do GitHub; recebe PRs de
+  `feat/*`, `fix/*`, `docs/*`, `chore/*`, `ci/*`, `test/*` e `hotfix/*`, integrados
+  por _squash merge_.
 - `master` recebe apenas promoções de `develop` ou PRs do Release Please
   (`release-please--*`), com _merge commit_. Não há `latest` publicado pela CI de
   branch.
-- A branch padrão do GitHub ainda é `master`; ela será migrada para `develop` após a
-  primeira release automatizada (fase 2 do plano de governança).
 
 As versões são geradas pelo [Release Please](https://github.com/googleapis/release-please)
 a partir de _Conventional Commits_. A configuração está em
 `release-please-config.json`, o baseline em `.release-please-manifest.json` e o
 histórico em `CHANGELOG.md`.
 
-- Tags Git: `vX.Y.Z` (ex.: `v0.2.0`).
-- Baseline atual: `0.2.0`; próxima release prevista: `0.3.0`.
+- Tags Git: `vX.Y.Z` (ex.: `v0.3.0`).
+- Baseline atual: `0.3.0`.
 - A release publica as imagens `X.Y.Z`, `X.Y` e `latest`.
 
 ## Container Docker
