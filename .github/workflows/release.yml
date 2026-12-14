@@ -70,3 +70,10 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      - name: Retorno master para develop
+        run: |
+          gh pr create --base develop --head master \
+            --title "chore: retorno da release ${{ needs.release-please.outputs.tag_name }}" \
+            --body "Leva o aumento de versão e o changelog de volta para develop." || true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
