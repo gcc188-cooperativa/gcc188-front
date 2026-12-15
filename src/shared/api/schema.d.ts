@@ -1239,7 +1239,7 @@ export interface components {
     /** @enum {string} */
     PagamentoStatus: "PREVISTO" | "PAGO" | "REPASSADO" | "CANCELADO";
     /**
-     * @description "Em atraso" não é um estado: é derivado de status PREVISTO com vencimento anterior a hoje (P5).
+     * @description "Em atraso" não é um estado: é derivado de status PREVISTO com vencimento anterior a hoje (P5). O campo `em_atraso` apenas expõe esse derivado para conveniência do consumidor.
      * @example {
      *       "id": 10,
      *       "contrato_id": 5,
@@ -1249,6 +1249,7 @@ export interface components {
      *       "valor_taxa": 200,
      *       "valor_liquido": 1800,
      *       "status": "PREVISTO",
+     *       "em_atraso": false,
      *       "data_baixa": null,
      *       "baixado_por_id": null,
      *       "data_repasse": null,
@@ -1274,6 +1275,8 @@ export interface components {
       /** @description valor_bruto − valor_taxa (RN03). */
       valor_liquido: number;
       status: components["schemas"]["PagamentoStatus"];
+      /** @description Derivado de `status: PREVISTO` com `data_vencimento` anterior à data de negócio (P5); informativo. */
+      readonly em_atraso?: boolean;
       /** Format: date */
       data_baixa?: string | null;
       /** Format: int64 */
@@ -1836,6 +1839,9 @@ export interface components {
     };
     /**
      * @example {
+     *       "referencia": "2026-12-06",
+     *       "quantidade_total": 2,
+     *       "valor_total": 4000,
      *       "por_cliente": [
      *         {
      *           "cliente": {
@@ -1861,6 +1867,15 @@ export interface components {
      *     }
      */
     Inadimplencia: {
+      /**
+       * Format: date
+       * @description Data de referência do cálculo (data de negócio).
+       */
+      referencia?: string;
+      /** @description Total de pagamentos em atraso somando clientes e cooperados. */
+      quantidade_total?: number;
+      /** @description Soma dos valores brutos em atraso (D39). */
+      valor_total?: number;
       por_cliente: components["schemas"]["InadimplenciaItemCliente"][];
       por_cooperado: components["schemas"]["InadimplenciaItemCooperado"][];
     };
@@ -1885,6 +1900,7 @@ export interface components {
      *         "quantidade": 2,
      *         "valor": 3600
      *       },
+     *       "quantidade_proximos_vencimentos": 1,
      *       "proximos_vencimentos": [
      *         {
      *           "id": 10,
@@ -1913,6 +1929,8 @@ export interface components {
       pagamentos_a_receber?: components["schemas"]["IndicadorQuantidadeValor"];
       pagamentos_em_atraso?: components["schemas"]["IndicadorQuantidadeValor"];
       pagamentos_a_repassar?: components["schemas"]["IndicadorQuantidadeValor"];
+      /** @description Quantidade de vencimentos nos próximos sete dias; complementa a lista `proximos_vencimentos`. */
+      quantidade_proximos_vencimentos?: number;
       proximos_vencimentos?: components["schemas"]["Pagamento"][];
     };
   };

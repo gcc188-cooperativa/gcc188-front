@@ -3,6 +3,11 @@ on: { pull_request: {}, push: { branches: [develop, master] } }
 
 permissions:
   contents: read
+  packages: read
+
+env:
+  # O pacote @gcc188-cooperativa/api-contract exige token de leitura do GitHub Packages.
+  NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -60,6 +65,7 @@ jobs:
         with:
           context: .
           push: ${{ github.event_name == 'push' }}
+          secrets: npm_token=${{ secrets.GITHUB_TOKEN }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
