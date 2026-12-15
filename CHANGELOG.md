@@ -4,6 +4,13 @@ Todas as mudanças relevantes deste projeto são registradas neste arquivo. O hi
 abaixo usa apenas tags e commits existentes no repositório; as próximas versões são
 geradas pelo Release Please a partir de commits convencionais.
 
+## [0.4.0](https://github.com/gcc188-cooperativa/gcc188-front/compare/v0.3.0...v0.4.0) (2026-12-15)
+
+
+### Features
+
+* **shared:** consumir pacote npm do contrato ([#61](https://github.com/gcc188-cooperativa/gcc188-front/issues/61)) ([ff93e9f](https://github.com/gcc188-cooperativa/gcc188-front/commit/ff93e9f6527d1ee0d581769794d51b4127fd3c7c))
+
 ## [0.3.0](https://github.com/gcc188-cooperativa/gcc188-front/compare/v0.2.0...v0.3.0) (2026-12-13)
 
 
