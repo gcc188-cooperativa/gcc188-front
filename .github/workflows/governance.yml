@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 concurrency:
   group: governance-${{ github.event.pull_request.number }}
@@ -40,6 +41,9 @@ jobs:
   commitlint:
     name: commitlint
     runs-on: ubuntu-latest
+    env:
+      # O pacote @gcc188-cooperativa/api-contract exige token de leitura do GitHub Packages.
+      NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
