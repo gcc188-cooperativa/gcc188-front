@@ -13,14 +13,20 @@ contra o contrato OpenAPI do backend.
   commitlint e lefthook.
 
 **Dívida postergada (B4):** Orval, Zod e React Hook Form **não** fazem parte da stack
-atual. A adoção foi postergada; os formulários usam Mantine Form. O `schema.d.ts` é
-uma cópia gerada manualmente em 2026-11-25 e será substituído pelo artefato gerado a
-partir do pacote npm do contrato na fase 3.
+atual. A adoção foi postergada; os formulários usam Mantine Form. O
+`src/shared/api/schema.d.ts` é gerado a partir do pacote npm
+`@gcc188-cooperativa/api-contract` (versão fixada em `package.json`) com
+`npm run generate:api`.
+
+O pacote do contrato está no GitHub Packages e exige token mesmo sendo público. O
+`.npmrc` lê `NODE_AUTH_TOKEN`; localmente use `export NODE_AUTH_TOKEN=$(gh auth token)`
+antes de `npm ci`/`npm install`. No CI, o `GITHUB_TOKEN` com `packages: read` é usado.
 
 | Comando                                       | O que faz                                                                                                                  |
 | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `npm run dev`                                 | Vite com proxy de `/api` para `localhost:8080` (mesma origem, D28)                                                         |
 | `npm run dev:mock`                            | API simulada por MSW, sem backend. Login: `adm@`, `fin@`, `mot@`, `cli@` ou `novo@coop.example`, senha `senha-correta-123` |
+| `npm run generate:api`                        | Regenera `src/shared/api/schema.d.ts` a partir do pacote npm do contrato                                                   |
 | `npm test`                                    | Vitest + Testing Library + MSW + vitest-axe, com cobertura                                                                 |
 | `npm run lint` / `format:check` / `typecheck` | Verificações do CI                                                                                                         |
 
@@ -31,21 +37,20 @@ pagamento em atraso, erros 409/422) e são os mesmos dos testes.
 
 O repositório segue um Git Flow adaptado:
 
-- `develop` é a linha de integração e recebe PRs de `feat/*`, `fix/*`, `docs/*`,
-  `chore/*`, `ci/*`, `test/*` e `hotfix/*`, integrados por _squash merge_.
+- `develop` é a linha de integração e o branch padrão do GitHub; recebe PRs de
+  `feat/*`, `fix/*`, `docs/*`, `chore/*`, `ci/*`, `test/*` e `hotfix/*`, integrados
+  por _squash merge_.
 - `master` recebe apenas promoções de `develop` ou PRs do Release Please
   (`release-please--*`), com _merge commit_. Não há `latest` publicado pela CI de
   branch.
-- A branch padrão do GitHub ainda é `master`; ela será migrada para `develop` após a
-  primeira release automatizada (fase 2 do plano de governança).
 
 As versões são geradas pelo [Release Please](https://github.com/googleapis/release-please)
 a partir de _Conventional Commits_. A configuração está em
 `release-please-config.json`, o baseline em `.release-please-manifest.json` e o
 histórico em `CHANGELOG.md`.
 
-- Tags Git: `vX.Y.Z` (ex.: `v0.2.0`).
-- Baseline atual: `0.2.0`; próxima release prevista: `0.3.0`.
+- Tags Git: `vX.Y.Z` (ex.: `v0.3.0`).
+- Baseline atual: `0.3.0`.
 - A release publica as imagens `X.Y.Z`, `X.Y` e `latest`.
 
 ## Container Docker
@@ -69,7 +74,8 @@ docker run --rm -p 8080:8080 ghcr.io/gcc188-cooperativa/gcc188-front:edge
 # SPA em http://localhost:8080; healthcheck em /healthz
 ```
 
-Para construir localmente: `docker build -t gcc188-front .`
+Para construir localmente:
+`NODE_AUTH_TOKEN=$(gh auth token) docker build --secret id=npm_token,env=NODE_AUTH_TOKEN -t gcc188-front .`
 
 ## Regras de uso do Git (tarefa #21)
 
