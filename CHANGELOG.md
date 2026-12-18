@@ -4,6 +4,13 @@ Todas as mudanças relevantes deste projeto são registradas neste arquivo. O hi
 abaixo usa apenas tags e commits existentes no repositório; as próximas versões são
 geradas pelo Release Please a partir de commits convencionais.
 
+## [0.4.1](https://github.com/gcc188-cooperativa/gcc188-front/compare/v0.4.0...v0.4.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **shared:** carregar todas as páginas nas opções da API ([#66](https://github.com/gcc188-cooperativa/gcc188-front/issues/66)) ([474cff1](https://github.com/gcc188-cooperativa/gcc188-front/commit/474cff1e009fed716fef1cbde51013461b508c92))
+
 ## [0.4.0](https://github.com/gcc188-cooperativa/gcc188-front/compare/v0.3.0...v0.4.0) (2026-12-15)
 
 
