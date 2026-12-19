@@ -49,8 +49,8 @@ a partir de _Conventional Commits_. A configuração está em
 `release-please-config.json`, o baseline em `.release-please-manifest.json` e o
 histórico em `CHANGELOG.md`.
 
-- Tags Git: `vX.Y.Z` (ex.: `v0.3.0`).
-- Baseline atual: `0.3.0`.
+- Tags Git: `vX.Y.Z` (ex.: `v0.4.1`).
+- Baseline atual: `0.4.1`.
 - A release publica as imagens `X.Y.Z`, `X.Y` e `latest`.
 
 ## Container Docker
