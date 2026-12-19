@@ -60,3 +60,47 @@ npm run generate:api
 ```
 
 O CI executa `npm run generate:api` e falha se `src/shared/api/schema.d.ts` divergir do pacote publicado. A leitura do GitHub Packages usa `NODE_AUTH_TOKEN`; no CI é usado o `GITHUB_TOKEN` com permissão `packages: read`.
+
+## CI
+
+| Job         | O que verifica                                                                                                          |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `verificar` | schema do contrato em sincronia, Prettier, ESLint, typecheck, testes, build e `npm audit --omit=dev --audit-level=high` |
+| `imagem`    | constrói a imagem Docker em todo PR; em push, publica `edge` e `sha-<commit>` conforme a branch                         |
+
+O workflow `release.yml` constrói e publica as imagens de release; o `governance.yml` valida título do PR, commits e origem permitida para `master`.
+
+## Ramos, releases e imagens
+
+O repositório segue um **Git Flow adaptado** (Design, cap. 3):
+
+- `develop` é a linha de integração e o ramo padrão; recebe PRs de `docs/*`, `feat/*`, `fix/*`, `chore/*`, `ci/*`, `test/*` e `hotfix/*`, integrados por _squash merge_.
+- `master` recebe apenas promoções de `develop` ou PRs do Release Please (`release-please--*`), com _merge commit_; não publica `latest` a partir de pushes de branch.
+- O [Release Please](https://github.com/googleapis/release-please) atualiza versão e `CHANGELOG.md` a partir de Conventional Commits (`release-please-config.json` e `.release-please-manifest.json`). Tags seguem `vX.Y.Z`; baseline atual: `0.4.1`. O PR de retorno leva a versão de volta para `develop`.
+
+Imagens em `ghcr.io/gcc188-cooperativa/gcc188-front`:
+
+| Tag                       | Quando é publicada                 |
+| ------------------------- | ---------------------------------- |
+| `edge`                    | push em `develop`                  |
+| `sha-<commit>`            | push em `develop` ou `master`      |
+| `X.Y.Z`, `X.Y` e `latest` | release criada pelo Release Please |
+
+Pull requests apenas constroem a imagem, sem publicar.
+
+```bash
+docker run --rm -p 8080:8080 ghcr.io/gcc188-cooperativa/gcc188-front:edge
+# SPA em http://localhost:8080; healthcheck em /healthz
+```
+
+Para construir localmente:
+
+```bash
+NODE_AUTH_TOKEN=$(gh auth token) docker build --secret id=npm_token,env=NODE_AUTH_TOKEN -t gcc188-front .
+```
+
+## Regras de contribuição
+
+- **Commits:** Conventional Commits `tipo(escopo): descrição (RF-xxx-NN)`, com escopo da área tocada (ex.: `feat(contratos): ajusta formulário de contrato (RF-CTR-02)`, `docs(docs): atualizar README`).
+- **Governança:** título e commits validados pelo CI; PRs para `master` só são aceitos de `develop` ou `release-please--*`; Dependabot atualiza npm, GitHub Actions e Docker semanalmente com alvo em `develop`; CODEOWNERS e template de PR ficam em `.github/`.
+- **Fontes:** fontes versionadas em `public/fonts/` com origens e hashes em `FONTES.md`. `.gitignore` e `.dockerignore` mantêm dependências, `dist/`, cobertura e ambiente local fora do repositório e da imagem.
