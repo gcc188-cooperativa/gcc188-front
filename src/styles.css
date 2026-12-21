@@ -1028,9 +1028,11 @@ h3 {
   font-size: 13px;
   margin-top: 4px;
 }
-.fl .mantine-TextInput-root {
-  flex: 1;
-  min-width: 160px;
+@media (min-width: 701px) {
+  .fl .mantine-TextInput-root {
+    flex: 1;
+    min-width: 160px;
+  }
 }
 .mantine-Radio-label {
   font-size: 15px;
@@ -1180,5 +1182,8 @@ h3 {
   }
   .sp .bt {
     min-height: 36px;
+  }
+  .mn-dd {
+    min-width: 180px;
   }
 }
