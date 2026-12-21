@@ -1,0 +1,4 @@
+# Revisores padrão do front (Design §3.4; plano de governança, decisão C2).
+# Hoje há um único mantenedor humano, por isso a proteção não exige aprovação:
+# o CODEOWNERS apenas direciona a revisão.
+* @ArthurValadaresUFLA

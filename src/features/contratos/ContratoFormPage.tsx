@@ -214,7 +214,7 @@ export function ContratoFormPage() {
             <span className="l num">{reais(pv.l)}</span>
           </Nota>
         </Cartao>
-        <div className="acts lg">
+        <div className="acts">
           <Button component={Link} variant="default" className="bt" to="/contratos">
             Cancelar
           </Button>
