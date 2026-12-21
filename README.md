@@ -72,7 +72,7 @@ O workflow `release.yml` constrói e publica as imagens de release; o `governanc
 
 ## Ramos, releases e imagens
 
-O repositório segue um **Git Flow adaptado** (Design, cap. 3):
+O repositório segue um **Git Flow adaptado** (Design, cap. 4):
 
 - `develop` é a linha de integração e o ramo padrão; recebe PRs de `docs/*`, `feat/*`, `fix/*`, `chore/*`, `ci/*`, `test/*` e `hotfix/*`, integrados por _squash merge_.
 - `master` recebe apenas promoções de `develop` ou PRs do Release Please (`release-please--*`), com _merge commit_; não publica `latest` a partir de pushes de branch.
