@@ -220,7 +220,7 @@ export function CadastroForm({ cfg }: { cfg: CadastroCfg }) {
             </div>
           </Cartao>
         ))}
-        <div className="acts lg">
+        <div className="acts">
           <Link className="bt" to={cfg.base}>
             Cancelar
           </Link>

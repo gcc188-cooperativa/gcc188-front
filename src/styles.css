@@ -137,7 +137,7 @@ body {
   background: var(--card);
   border-bottom: 1px solid var(--bd);
 }
-.top span {
+.top .usuario {
   color: var(--mut);
   font-size: 13px;
   flex: 1;
@@ -150,7 +150,7 @@ button {
   color: var(--tx);
 }
 select,
-input {
+input:not([type="radio"]):not([type="checkbox"]) {
   background: var(--bg);
   border: 1px solid var(--bd);
   border-radius: 8px;
@@ -169,6 +169,8 @@ input {
 }
 .logo {
   font-family: Pacifico, cursive;
+  font-weight: 400;
+  line-height: 1.5;
   color: var(--pri);
   font-size: 24px;
   margin: 0 8px 14px;
@@ -331,7 +333,7 @@ select:focus-visible {
 }
 .tw {
   padding: 0;
-  overflow: visible;
+  overflow-x: auto;
 }
 .tw thead th:first-child {
   border-top-left-radius: 12px;
@@ -436,8 +438,7 @@ td a,
   padding: 5px 10px;
   font-size: 13px;
 }
-.ph .acts .bt,
-.acts.lg .bt {
+.ph .acts .bt {
   padding: 9px 14px;
   font-size: inherit;
 }
@@ -466,11 +467,11 @@ td a,
   font-size: 14px;
   margin-bottom: 4px;
 }
-.fd input,
+.fd input:not([type="radio"]):not([type="checkbox"]),
 .fd select {
   width: 100%;
 }
-.fd.err input,
+.fd.err input:not([type="radio"]):not([type="checkbox"]),
 .fd.err select {
   border-color: var(--d);
 }
@@ -661,6 +662,7 @@ select:disabled,
   color: #fff;
 }
 .login {
+  width: calc(100% - 32px);
   max-width: 400px;
   margin: 64px auto;
   padding: 24px;
@@ -818,7 +820,7 @@ select:disabled,
   .top {
     padding: 8px 12px;
   }
-  .top span {
+  .top .usuario {
     display: none;
   }
   .side {
@@ -882,8 +884,8 @@ select:disabled,
     width: 100%;
   }
   .bt,
-  input,
-  select {
+  select,
+  input:not([type="radio"]):not([type="checkbox"]) {
     min-height: 40px;
   }
   .sp .bt {
@@ -902,14 +904,7 @@ select:disabled,
 }
 
 /* ---- Mantine ajustado ao protótipo (carregado depois dos estilos do Mantine) ---- */
-p.logo {
-  font-family: Pacifico, cursive;
-  font-weight: 400;
-  font-size: 24px;
-  line-height: 1.5;
-  color: var(--pri);
-} /* a logo não usa a fonte do tema */
-.login p.logo {
+.login .logo {
   font-size: 30px;
 }
 h2,
@@ -974,8 +969,7 @@ h3 {
   padding: 5px 10px;
   font-size: 13px;
 }
-.ph .acts .bt,
-.acts.lg .bt {
+.ph .acts .bt {
   padding: 9px 14px;
   font-size: 15px;
 }
@@ -1034,9 +1028,11 @@ h3 {
   font-size: 13px;
   margin-top: 4px;
 }
-.fl .mantine-TextInput-root {
-  flex: 1;
-  min-width: 160px;
+@media (min-width: 701px) {
+  .fl .mantine-TextInput-root {
+    flex: 1;
+    min-width: 160px;
+  }
 }
 .mantine-Radio-label {
   font-size: 15px;
@@ -1136,6 +1132,9 @@ h3 {
   border-radius: 12px;
   padding: 8px;
 }
+.mantine-Modal-content.dlg {
+  max-width: min(420px, calc(100vw - 32px));
+}
 .dlg-t {
   font-size: 16px;
   font-weight: 600;
@@ -1146,7 +1145,17 @@ h3 {
 .mantine-Modal-overlay {
   background: rgba(0, 0, 0, 0.45);
 }
+.mantine-Notifications-root {
+  pointer-events: none;
+}
+.mantine-Notifications-root[data-position="bottom-center"] {
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+}
 .toast {
+  width: fit-content;
+  max-width: calc(100vw - 24px);
+  margin-inline: auto;
+  pointer-events: auto;
   background: var(--pri);
   color: var(--on-pri);
   border-radius: 8px;
@@ -1164,7 +1173,7 @@ h3 {
   color: #fff;
 }
 @media (max-width: 700px) {
-  .mantine-Notifications-root {
+  .mantine-Notifications-root[data-position="bottom-center"] {
     bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
   }
   .bt,
@@ -1173,5 +1182,8 @@ h3 {
   }
   .sp .bt {
     min-height: 36px;
+  }
+  .mn-dd {
+    min-width: 180px;
   }
 }

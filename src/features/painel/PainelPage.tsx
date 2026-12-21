@@ -29,10 +29,10 @@ export function PainelPage() {
     {
       t: "Contrato",
       r: (p) => (
-        <>
+        <span>
           <Link to={`/contratos/${p.contrato_id}`}>{String(p.contrato_id).padStart(4, "0")}</Link> ·
           parcela {p.numero_parcela}
-        </>
+        </span>
       ),
       o: (p) => p.contrato_id,
     },
