@@ -137,7 +137,7 @@ body {
   background: var(--card);
   border-bottom: 1px solid var(--bd);
 }
-.top span {
+.top .usuario {
   color: var(--mut);
   font-size: 13px;
   flex: 1;
@@ -818,7 +818,7 @@ select:disabled,
   .top {
     padding: 8px 12px;
   }
-  .top span {
+  .top .usuario {
     display: none;
   }
   .side {

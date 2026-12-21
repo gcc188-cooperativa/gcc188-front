@@ -28,7 +28,7 @@ export function Layout({ children }: { children: ReactNode }) {
   return (
     <>
       <div className="top">
-        <span>
+        <span className="usuario">
           Entrou como {user!.nome} · {PAPEL[user!.papel]}
         </span>
         <Button
