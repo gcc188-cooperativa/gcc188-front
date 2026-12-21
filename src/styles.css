@@ -1129,6 +1129,9 @@ h3 {
   border-radius: 12px;
   padding: 8px;
 }
+.mantine-Modal-content.dlg {
+  max-width: min(420px, calc(100vw - 32px));
+}
 .dlg-t {
   font-size: 16px;
   font-weight: 600;
