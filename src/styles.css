@@ -150,7 +150,7 @@ button {
   color: var(--tx);
 }
 select,
-input {
+input:not([type="radio"]):not([type="checkbox"]) {
   background: var(--bg);
   border: 1px solid var(--bd);
   border-radius: 8px;
@@ -467,11 +467,11 @@ td a,
   font-size: 14px;
   margin-bottom: 4px;
 }
-.fd input,
+.fd input:not([type="radio"]):not([type="checkbox"]),
 .fd select {
   width: 100%;
 }
-.fd.err input,
+.fd.err input:not([type="radio"]):not([type="checkbox"]),
 .fd.err select {
   border-color: var(--d);
 }
@@ -883,8 +883,8 @@ select:disabled,
     width: 100%;
   }
   .bt,
-  input,
-  select {
+  select,
+  input:not([type="radio"]):not([type="checkbox"]) {
     min-height: 40px;
   }
   .sp .bt {
