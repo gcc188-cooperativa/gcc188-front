@@ -24,7 +24,7 @@ export function TrocarSenhaPage() {
       </p>
       <Campo form={form} name="senha_atual" label="Senha atual" type="password" />
       <Campo form={form} name="nova_senha" label="Nova senha" type="password" />
-      <div className="acts lg">
+      <div className="acts">
         <Button variant="default" className="bt pri" type="submit">
           Salvar senha
         </Button>

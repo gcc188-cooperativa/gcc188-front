@@ -134,7 +134,7 @@ export function DespesaFormPage() {
           <Campo form={form} name="descricao" label="Descrição" />
           <Campo form={form} name="valor" label="Valor (R$)" type="number" placeholder="0,00" />
         </Cartao>
-        <div className="acts lg">
+        <div className="acts">
           <Button component={Link} variant="default" className="bt" to="/despesas">
             Cancelar
           </Button>
