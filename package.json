@@ -8,7 +8,7 @@
     "dev:mock": "vite --mode mock",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src",
+    "lint": "eslint src --max-warnings=0",
     "format": "prettier --write src",
     "format:check": "prettier --check src",
     "generate:api": "openapi-typescript node_modules/@gcc188-cooperativa/api-contract/dist/openapi.yaml -o src/shared/api/schema.d.ts && prettier --write src/shared/api/schema.d.ts",

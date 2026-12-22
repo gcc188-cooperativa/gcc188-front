@@ -2,7 +2,7 @@ import { Button, NativeSelect } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { api, ok } from "../../shared/api/client";
+import { api, ok, type Schemas } from "../../shared/api/client";
 import { useNomes } from "../../shared/api/opcoes";
 import { pode } from "../../shared/permissions";
 import { Dinheiro, PageHeader, Paginacao, StatusBadge, reais } from "../../shared/ui";
@@ -24,6 +24,43 @@ type C = {
 };
 export const taxaTexto = (c: Pick<C, "taxa_tipo" | "taxa_valor">) =>
   c.taxa_tipo === "PERCENTUAL" ? `${c.taxa_valor}%` : `${reais(c.taxa_valor)} fixo`;
+
+function CabecalhoContratos({ papel }: { papel: Schemas["Papel"] }) {
+  const podeCriar = papel === "MOTORISTA" || papel === "ADMINISTRADOR";
+  return (
+    <PageHeader
+      title="Contratos"
+      sub={
+        papel === "CLIENTE"
+          ? "Seus contratos com a cooperativa."
+          : "Acompanhe o ciclo de cada contrato."
+      }
+      actions={
+        podeCriar && (
+          <Button component={Link} variant="default" className="bt pri" to="/contratos/novo">
+            <Icone n="plus" />
+            Novo contrato
+          </Button>
+        )
+      }
+    />
+  );
+}
+
+function FiltroSituacao({ status, onChange }: { status: string; onChange: (v: string) => void }) {
+  return (
+    <div className="fl">
+      <NativeSelect aria-label="Situação" value={status} onChange={(e) => onChange(e.target.value)}>
+        <option value="">Situação: todas</option>
+        <option value="RASCUNHO">Rascunho</option>
+        <option value="PENDENTE_APROVACAO">Pendente</option>
+        <option value="ATIVO">Ativo</option>
+        <option value="ENCERRADO">Encerrado</option>
+        <option value="CANCELADO">Cancelado</option>
+      </NativeSelect>
+    </div>
+  );
+}
 
 export function ContratosPage() {
   const papel = useSession().user!.papel,
@@ -61,39 +98,14 @@ export function ContratosPage() {
   ];
   return (
     <>
-      <PageHeader
-        title="Contratos"
-        sub={
-          papel === "CLIENTE"
-            ? "Seus contratos com a cooperativa."
-            : "Acompanhe o ciclo de cada contrato."
-        }
-        actions={
-          (papel === "MOTORISTA" || papel === "ADMINISTRADOR") && (
-            <Button component={Link} variant="default" className="bt pri" to="/contratos/novo">
-              <Icone n="plus" />
-              Novo contrato
-            </Button>
-          )
-        }
+      <CabecalhoContratos papel={papel} />
+      <FiltroSituacao
+        status={status}
+        onChange={(v) => {
+          setStatus(v);
+          setPage(0);
+        }}
       />
-      <div className="fl">
-        <NativeSelect
-          aria-label="Situação"
-          value={status}
-          onChange={(e) => {
-            setStatus(e.target.value);
-            setPage(0);
-          }}
-        >
-          <option value="">Situação: todas</option>
-          <option value="RASCUNHO">Rascunho</option>
-          <option value="PENDENTE_APROVACAO">Pendente</option>
-          <option value="ATIVO">Ativo</option>
-          <option value="ENCERRADO">Encerrado</option>
-          <option value="CANCELADO">Cancelado</option>
-        </NativeSelect>
-      </div>
       <Tabela cols={cols} rows={(data?.content ?? []) as unknown as C[]} k={(c) => c.id} />
       {data?.content.length === 0 && <p className="sub">Nenhum contrato encontrado.</p>}
       <Paginacao page={page} total={data?.total_pages ?? 0} onChange={setPage} />
