@@ -1,7 +1,7 @@
 import { Button, NativeSelect } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api, ok } from "../../shared/api/client";
 import { useCooperados } from "../../shared/api/opcoes";
@@ -42,9 +42,13 @@ export function DespesaFormPage() {
         await api.GET("/contratos", { params: { query: { size: 100, cooperado_id: coopId! } } }),
       ).content.map((c) => ({ value: String(c.id), label: String(c.id).padStart(4, "0") })),
   });
+  // useForm devolve um objeto novo a cada renderização; a ref evita recriar o efeito sem
+  // adicionar `form` às dependências e sobrescrever edições em andamento.
+  const formRef = useRef(form);
+  formRef.current = form;
   useEffect(() => {
     if (atual)
-      form.setValues({
+      formRef.current.setValues({
         ...VAZIO,
         origem: atual.origem,
         categoria: atual.categoria,
@@ -54,7 +58,7 @@ export function DespesaFormPage() {
         cooperado_id: atual.cooperado_id ? String(atual.cooperado_id) : "",
         contrato_id: atual.contrato_id ? String(atual.contrato_id) : "",
       });
-  }, [atual]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [atual]);
 
   async function salvar(v: typeof VAZIO) {
     const coop = v.origem === "COOPERADO";

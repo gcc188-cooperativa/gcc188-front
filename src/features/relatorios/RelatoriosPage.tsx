@@ -2,7 +2,7 @@ import { NativeSelect, Tabs } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { useState } from "react";
-import { api, ok } from "../../shared/api/client";
+import { api, ok, type Schemas } from "../../shared/api/client";
 import { useCooperados } from "../../shared/api/opcoes";
 import { CATEGORIA, Data, Dinheiro, Kpi, Nota, PageHeader, StatusBadge } from "../../shared/ui";
 import { numero } from "../../shared/ui/numero";
@@ -24,6 +24,45 @@ const intervalo = (p: string): Per => {
         }
       : { data_inicio: h.startOf("month").format(F), data_fim: h.endOf("month").format(F) };
 };
+
+function ResumoDonuts({
+  r,
+  d,
+  liquido,
+  pct,
+}: {
+  r: Schemas["ResumoFinanceiro"];
+  d?: Schemas["DespesaTotais"];
+  liquido: number;
+  pct: number;
+}) {
+  return (
+    <div className="two">
+      <Donut
+        titulo="Divisão do valor recebido"
+        centro={`${pct}%`}
+        sub="é taxa"
+        fatias={[
+          { nome: "Líquido (cooperados)", valor: liquido, cor: COR.l },
+          { nome: "Taxa da cooperativa", valor: r.taxas_arrecadadas, cor: COR.t },
+        ]}
+      />
+      {d && d.por_categoria.length > 0 && (
+        <Donut
+          titulo="Despesas da cooperativa por categoria"
+          centro={String(d.por_categoria.length)}
+          sub="categorias"
+          fatias={d.por_categoria.map((c, k) => ({
+            nome: CATEGORIA[c.categoria],
+            valor: c.total,
+            cor: COR.d,
+            op: OP[k % 4],
+          }))}
+        />
+      )}
+    </div>
+  );
+}
 
 function Resumo({ q }: { q: Per }) {
   const { data: r } = useQuery({
@@ -60,30 +99,7 @@ function Resumo({ q }: { q: Per }) {
           c="d"
         />
       </div>
-      <div className="two">
-        <Donut
-          titulo="Divisão do valor recebido"
-          centro={`${pct}%`}
-          sub="é taxa"
-          fatias={[
-            { nome: "Líquido (cooperados)", valor: liquido, cor: COR.l },
-            { nome: "Taxa da cooperativa", valor: r.taxas_arrecadadas, cor: COR.t },
-          ]}
-        />
-        {d && d.por_categoria.length > 0 && (
-          <Donut
-            titulo="Despesas da cooperativa por categoria"
-            centro={String(d.por_categoria.length)}
-            sub="categorias"
-            fatias={d.por_categoria.map((c, k) => ({
-              nome: CATEGORIA[c.categoria],
-              valor: c.total,
-              cor: COR.d,
-              op: OP[k % 4],
-            }))}
-          />
-        )}
-      </div>
+      <ResumoDonuts r={r} d={d} liquido={liquido} pct={pct} />
       <div className="card">
         <div className="vl">Saldo do período (taxas − despesas)</div>
         <div className="val b">
@@ -93,6 +109,97 @@ function Resumo({ q }: { q: Per }) {
     </>
   );
 }
+type LinhaExtrato = {
+  k: string;
+  data: string;
+  item: string;
+  valor: number;
+  cor: string;
+  st: string | null;
+};
+
+function linhasExtrato(e: Schemas["Extrato"]): LinhaExtrato[] {
+  return [
+    ...e.pagamentos.map((p) => ({
+      k: `p${p.pagamento_id}`,
+      data: p.data_vencimento,
+      item: `Contrato ${String(p.contrato_id).padStart(4, "0")} · parcela ${p.numero_parcela}`,
+      valor: p.valor_liquido,
+      cor: "l",
+      st: p.status as string | null,
+    })),
+    ...e.despesas.map((d) => ({
+      k: `d${d.id}`,
+      data: d.data_despesa,
+      item: `${CATEGORIA[d.categoria]} · ${d.descricao}`,
+      valor: d.valor,
+      cor: "d",
+      st: null,
+    })),
+  ];
+}
+
+function FiltroCooperado({
+  sel,
+  setSel,
+  opcoes,
+}: {
+  sel: string;
+  setSel: (v: string) => void;
+  opcoes: { value: string; label: string }[];
+}) {
+  return (
+    <div className="fd" style={{ maxWidth: 320 }}>
+      <label htmlFor="cs">Cooperado</label>
+      <NativeSelect id="cs" value={sel} onChange={(x) => setSel(x.target.value)}>
+        <option value="">Selecione</option>
+        {opcoes.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </NativeSelect>
+    </div>
+  );
+}
+
+function ExtratoTotais({ e, cat }: { e: Schemas["Extrato"]; cat: Record<string, number> }) {
+  return (
+    <>
+      <div className="grid">
+        <Kpi i="cash" l="Bruto recebido" v={<Dinheiro v={e.total_bruto} />} />
+        <Kpi i="pct" l="Taxa" v={<Dinheiro v={e.total_taxa} />} c="t" />
+        <Kpi i="wallet" l="Líquido" v={<Dinheiro v={e.total_liquido} />} c="l" />
+        <Kpi i="down" l="Despesas" v={<Dinheiro v={e.total_despesas} />} c="d" />
+      </div>
+      <div className="two">
+        <Donut
+          titulo="Divisão do bruto recebido"
+          centro={`${numero(e.total_bruto) ? Math.round((numero(e.total_taxa) / numero(e.total_bruto)) * 100) : 0}%`}
+          sub="é taxa"
+          fatias={[
+            { nome: "Líquido", valor: e.total_liquido, cor: COR.l },
+            { nome: "Taxa", valor: e.total_taxa, cor: COR.t },
+          ]}
+        />
+        {Object.keys(cat).length > 0 && (
+          <Donut
+            titulo="Despesas por categoria"
+            centro={String(e.total_despesas)}
+            sub="despesas"
+            fatias={Object.entries(cat).map(([k, v], i) => ({
+              nome: CATEGORIA[k],
+              valor: v,
+              cor: COR.d,
+              op: OP[i % 4],
+            }))}
+          />
+        )}
+      </div>
+    </>
+  );
+}
+
 function Extrato({ q }: { q: Per }) {
   const { user } = useSession(),
     mot = user!.papel === "MOTORISTA",
@@ -109,75 +216,17 @@ function Extrato({ q }: { q: Per }) {
   e?.despesas.forEach((d) => {
     cat[d.categoria] = (cat[d.categoria] ?? 0) + d.valor;
   });
-  const linhas = e
-    ? [
-        ...e.pagamentos.map((p) => ({
-          k: `p${p.pagamento_id}`,
-          data: p.data_vencimento,
-          item: `Contrato ${String(p.contrato_id).padStart(4, "0")} · parcela ${p.numero_parcela}`,
-          valor: p.valor_liquido,
-          cor: "l",
-          st: p.status as string | null,
-        })),
-        ...e.despesas.map((d) => ({
-          k: `d${d.id}`,
-          data: d.data_despesa,
-          item: `${CATEGORIA[d.categoria]} · ${d.descricao}`,
-          valor: d.valor,
-          cor: "d",
-          st: null,
-        })),
-      ]
-    : [];
+  const linhas = e ? linhasExtrato(e) : [];
   return (
     <>
       {mot ? (
         <Nota>Extrato de {user!.nome}.</Nota>
       ) : (
-        <div className="fd" style={{ maxWidth: 320 }}>
-          <label htmlFor="cs">Cooperado</label>
-          <NativeSelect id="cs" value={sel} onChange={(x) => setSel(x.target.value)}>
-            <option value="">Selecione</option>
-            {(coops.data ?? []).map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </NativeSelect>
-        </div>
+        <FiltroCooperado sel={sel} setSel={setSel} opcoes={coops.data ?? []} />
       )}
       {e && (
         <>
-          <div className="grid">
-            <Kpi i="cash" l="Bruto recebido" v={<Dinheiro v={e.total_bruto} />} />
-            <Kpi i="pct" l="Taxa" v={<Dinheiro v={e.total_taxa} />} c="t" />
-            <Kpi i="wallet" l="Líquido" v={<Dinheiro v={e.total_liquido} />} c="l" />
-            <Kpi i="down" l="Despesas" v={<Dinheiro v={e.total_despesas} />} c="d" />
-          </div>
-          <div className="two">
-            <Donut
-              titulo="Divisão do bruto recebido"
-              centro={`${numero(e.total_bruto) ? Math.round((numero(e.total_taxa) / numero(e.total_bruto)) * 100) : 0}%`}
-              sub="é taxa"
-              fatias={[
-                { nome: "Líquido", valor: e.total_liquido, cor: COR.l },
-                { nome: "Taxa", valor: e.total_taxa, cor: COR.t },
-              ]}
-            />
-            {Object.keys(cat).length > 0 && (
-              <Donut
-                titulo="Despesas por categoria"
-                centro={String(e.total_despesas)}
-                sub="despesas"
-                fatias={Object.entries(cat).map(([k, v], i) => ({
-                  nome: CATEGORIA[k],
-                  valor: v,
-                  cor: COR.d,
-                  op: OP[i % 4],
-                }))}
-              />
-            )}
-          </div>
+          <ExtratoTotais e={e} cat={cat} />
           <Tabela
             rows={linhas}
             k={(l) => l.k}
