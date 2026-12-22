@@ -1,7 +1,7 @@
 import { Button, NativeSelect } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api, ok } from "../../shared/api/client";
 import { useClientes, useCooperados } from "../../shared/api/opcoes";
@@ -56,9 +56,13 @@ export function ContratoFormPage() {
     enabled: !!id,
     queryFn: async () => ok(await api.GET("/contratos/{id}", { params: { path: { id: id! } } })),
   });
+  // useForm devolve um objeto novo a cada renderização; a ref evita recriar o efeito sem
+  // adicionar `form` às dependências e sobrescrever edições em andamento.
+  const formRef = useRef(form);
+  formRef.current = form;
   useEffect(() => {
     if (atual)
-      form.setValues({
+      formRef.current.setValues({
         ...VAZIO,
         descricao: atual.descricao,
         modalidade: atual.modalidade,
@@ -72,7 +76,7 @@ export function ContratoFormPage() {
         dia_vencimento: String(atual.dia_vencimento ?? ""),
         taxa_valor: String(atual.taxa_valor),
       });
-  }, [atual]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [atual]);
 
   async function salvar(v: V, submeter: boolean) {
     const mensal = v.modalidade === "MENSAL";
