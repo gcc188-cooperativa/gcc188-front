@@ -39,6 +39,8 @@ describe("autenticação", () => {
     await u.click(screen.getByRole("button", { name: "Claro/escuro" }));
     expect(document.documentElement.getAttribute("data-theme")).toMatch(/dark|light/);
   });
+});
+describe("troca de senha", () => {
   it("troca senha no primeiro acesso", async () => {
     renderApp(<App />, { porta: false });
     await entrar("novo@coop.example", "senha-correta-123");
@@ -75,6 +77,8 @@ describe("autenticação", () => {
     await u.click(screen.getByRole("button", { name: "Salvar senha" }));
     expect((await screen.findAllByText(/Use ao menos 12 caracteres/)).length).toBeGreaterThan(0);
   });
+});
+describe("sessão", () => {
   it("faz logout", async () => {
     renderApp(<App />, { como: 1, porta: false });
     const u = userEvent.setup();
