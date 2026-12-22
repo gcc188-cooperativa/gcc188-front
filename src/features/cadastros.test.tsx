@@ -105,6 +105,8 @@ describe("cadastros adicionais", () => {
     await u.click(await screen.findByRole("button", { name: "Confirmar" }));
     expect(await screen.findByText("Carlos Mendes")).not.toBeNull();
   });
+});
+describe("cadastros adicionais", () => {
   it("filtra usuários por papel e situação", async () => {
     renderApp(<UsuariosPage />, { como: ADM });
     const u = userEvent.setup();
