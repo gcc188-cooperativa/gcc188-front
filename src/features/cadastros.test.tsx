@@ -155,10 +155,13 @@ describe("cadastros adicionais", () => {
     renderApp(<CooperadosPage />, { como: ADM });
     expect(await screen.findByText("Nada cadastrado ainda.")).not.toBeNull();
   });
-  it("cliente/motorista lista clientes sem ações", async () => {
+  it("motorista lista somente a identificação dos clientes, sem ações", async () => {
     renderApp(<ClientesPage />, { como: MOT });
-    expect(
-      await screen.findAllByText("Transportes Alvorada").then((x) => x.length),
-    ).toBeGreaterThan(0);
+    expect(await screen.findByText("Transportes Alvorada")).not.toBeNull();
+    expect(screen.getByRole("columnheader", { name: "Nome" })).not.toBeNull();
+    expect(screen.getByRole("columnheader", { name: "Documento" })).not.toBeNull();
+    expect(screen.queryByRole("columnheader", { name: "Telefone" })).toBeNull();
+    expect(screen.queryByRole("columnheader", { name: "Situação" })).toBeNull();
+    expect(screen.queryByRole("columnheader", { name: "Ações" })).toBeNull();
   });
 });
