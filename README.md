@@ -12,7 +12,7 @@ SPA em **React 19 + TypeScript + Mantine 9** do Sistema de Gestão da Cooperativ
 
 ## Início rápido
 
-Requisitos: Node.js 22+ e npm. O pacote do contrato está no GitHub Packages e exige token mesmo sendo público; o `.npmrc` lê `NODE_AUTH_TOKEN`:
+Requisitos: Node.js 26 LTS e npm. O pacote do contrato está no GitHub Packages e exige token mesmo sendo público; o `.npmrc` lê `NODE_AUTH_TOKEN`:
 
 ```bash
 export NODE_AUTH_TOKEN=$(gh auth token)
