@@ -4,6 +4,19 @@ Todas as mudanças relevantes deste projeto são registradas neste arquivo. O hi
 abaixo usa apenas tags e commits existentes no repositório; as próximas versões são
 geradas pelo Release Please a partir de commits convencionais.
 
+## [0.5.0](https://github.com/gcc188-cooperativa/gcc188-front/compare/v0.4.2...v0.5.0) (2026-12-26)
+
+
+### Features
+
+* **clientes:** restringir listagem do motorista à identificação ([#83](https://github.com/gcc188-cooperativa/gcc188-front/issues/83)) ([75b3700](https://github.com/gcc188-cooperativa/gcc188-front/commit/75b3700eb845061a692d9743046f4815a724fb70))
+* **ui:** alinhar barra superior e troca de senha ao protótipo ([#87](https://github.com/gcc188-cooperativa/gcc188-front/issues/87)) ([5eb4ebc](https://github.com/gcc188-cooperativa/gcc188-front/commit/5eb4ebc5f57a75c8af380db0189f87840afd0ed3))
+
+
+### Bug Fixes
+
+* **lint:** remover supressões de exhaustive-deps ([6a2a46d](https://github.com/gcc188-cooperativa/gcc188-front/commit/6a2a46d13f9a6dbba8704cbc22e23831ed017556))
+
 ## [0.4.2](https://github.com/gcc188-cooperativa/gcc188-front/compare/v0.4.1...v0.4.2) (2026-12-21)
 
 
