@@ -20,10 +20,13 @@ const I: Record<string, string> = {
   cash: "M3 6h18v12H3zM12 9.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z",
   pct: "M19 5L5 19M7 5a2 2 0 100 4 2 2 0 000-4zM17 15a2 2 0 100 4 2 2 0 000-4z",
   wallet: "M3 7a2 2 0 012-2h13v4M3 7v10a2 2 0 002 2h14V9H5a2 2 0 01-2-2z",
+  sol: "M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4",
+  lua: "M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z",
   chevL: "M15 6l-6 6 6 6",
+  chevD: "M6 9l6 6 6-6",
 };
-export const Icone = ({ n }: { n: string }) => (
-  <svg className="ic" viewBox="0 0 24 24" aria-hidden="true">
+export const Icone = ({ n, className }: { n: string; className?: string }) => (
+  <svg className={className ? `ic ${className}` : "ic"} viewBox="0 0 24 24" aria-hidden="true">
     <path d={I[n]} />
   </svg>
 );

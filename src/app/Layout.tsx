@@ -1,4 +1,10 @@
-import { ActionIcon, Button, useComputedColorScheme, useMantineColorScheme } from "@mantine/core";
+import {
+  ActionIcon,
+  Button,
+  Menu,
+  useComputedColorScheme,
+  useMantineColorScheme,
+} from "@mantine/core";
 import { useDisclosure, useLocalStorage } from "@mantine/hooks";
 import { useEffect, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
@@ -8,6 +14,15 @@ import { MENU, type Papel } from "../shared/permissions";
 import { PAPEL } from "../shared/ui";
 import { Icone } from "../shared/ui/icons";
 
+function iniciaisDe(nome: string) {
+  return nome
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((p) => p[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+}
 function TopBar({
   nome,
   papel,
@@ -21,20 +36,48 @@ function TopBar({
   onSenha: () => void;
   onLogout: () => void;
 }) {
+  const iniciais = iniciaisDe(nome);
   return (
     <div className="top">
-      <span className="usuario">
-        Entrou como {nome} · {PAPEL[papel]}
-      </span>
-      <Button variant="default" className="bt" onClick={onTema}>
-        Claro/escuro
-      </Button>
-      <Button variant="default" className="bt" onClick={onSenha}>
-        Alterar senha
-      </Button>
-      <Button variant="default" className="bt" onClick={onLogout}>
-        Sair
-      </Button>
+      <div className="tr">
+        <ActionIcon
+          variant="default"
+          className="tb"
+          aria-label="Alternar tema claro/escuro"
+          title="Alternar tema claro/escuro"
+          onClick={onTema}
+        >
+          <Icone n="sol" className="sol" />
+          <Icone n="lua" className="lua" />
+        </ActionIcon>
+        <Menu
+          position="bottom-end"
+          shadow="md"
+          withInitialFocusPlaceholder={false}
+          classNames={{ dropdown: "mn-dd", item: "mn-i" }}
+        >
+          <Menu.Target>
+            <Button
+              variant="default"
+              className="bt ub"
+              aria-label={`Menu do usuário ${nome}`}
+              title={`${nome} · ${PAPEL[papel]}`}
+            >
+              <span className="av" aria-hidden="true">
+                {iniciais}
+              </span>
+              <span className="un">{nome}</span>
+              <Icone n="chevD" />
+            </Button>
+          </Menu.Target>
+          <Menu.Dropdown>
+            <Menu.Item onClick={onSenha}>Mudar senha</Menu.Item>
+            <Menu.Item className="dg" onClick={onLogout}>
+              Sair
+            </Menu.Item>
+          </Menu.Dropdown>
+        </Menu>
+      </div>
     </div>
   );
 }
