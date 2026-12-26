@@ -12,7 +12,7 @@ SPA em **React 19 + TypeScript + Mantine 9** do Sistema de Gestão da Cooperativ
 
 ## Início rápido
 
-Requisitos: Node.js 22+ e npm. O pacote do contrato está no GitHub Packages e exige token mesmo sendo público; o `.npmrc` lê `NODE_AUTH_TOKEN`:
+Requisitos: Node.js 26 LTS e npm. O pacote do contrato está no GitHub Packages e exige token mesmo sendo público; o `.npmrc` lê `NODE_AUTH_TOKEN`:
 
 ```bash
 export NODE_AUTH_TOKEN=$(gh auth token)
@@ -76,7 +76,7 @@ O repositório segue um **Git Flow adaptado** (Design, cap. 4):
 
 - `develop` é a linha de integração e o ramo padrão; recebe PRs de `docs/*`, `feat/*`, `fix/*`, `chore/*`, `ci/*`, `test/*` e `hotfix/*`, integrados por _squash merge_.
 - `master` recebe apenas promoções de `develop` ou PRs do Release Please (`release-please--*`), com _merge commit_; não publica `latest` a partir de pushes de branch.
-- O [Release Please](https://github.com/googleapis/release-please) atualiza versão e `CHANGELOG.md` a partir de Conventional Commits (`release-please-config.json` e `.release-please-manifest.json`). Tags seguem `vX.Y.Z`; baseline atual: `0.4.1`. O PR de retorno leva a versão de volta para `develop`.
+- O [Release Please](https://github.com/googleapis/release-please) atualiza versão e `CHANGELOG.md` a partir de Conventional Commits (`release-please-config.json` e `.release-please-manifest.json`). Tags seguem `vX.Y.Z` e a versão vigente fica em `.release-please-manifest.json`. O PR de retorno leva a versão de volta para `develop`.
 
 Imagens em `ghcr.io/gcc188-cooperativa/gcc188-front`:
 

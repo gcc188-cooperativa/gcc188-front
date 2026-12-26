@@ -22,7 +22,7 @@ export function renderApp(
   if (como) sessionStorage.setItem("mock-user", String(como));
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <TemaProvider>
+    <TemaProvider env="test">
       <QueryClientProvider client={qc}>
         <MemoryRouter initialEntries={[rota]}>
           <SessionProvider>{porta ? <Porta>{ui}</Porta> : ui}</SessionProvider>

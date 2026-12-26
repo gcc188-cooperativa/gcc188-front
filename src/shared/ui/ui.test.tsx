@@ -69,6 +69,8 @@ describe("componentes do protótipo", () => {
     await u.click(container.querySelector("th button")!);
     expect(ordem()).toBe("cba");
   });
+});
+describe("ações e acessibilidade", () => {
   it("botão dividido executa a primeira ação e abre o menu com as demais", async () => {
     const u = userEvent.setup();
     let n = "";
@@ -161,6 +163,8 @@ describe("cobertura adicional", () => {
     expect(container.textContent).toContain("A");
     aplicarErros({ setErrors: () => {} }, { title: "erro", status: 400 });
   });
+});
+describe("paginação e formulário", () => {
   it("Paginacao navega", async () => {
     const u = userEvent.setup();
     const onChange = vi.fn();

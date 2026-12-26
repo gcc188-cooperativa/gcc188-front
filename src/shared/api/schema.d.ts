@@ -1140,7 +1140,7 @@ export interface components {
       documento: string;
     };
     /**
-     * @description Ao motorista, a API devolve somente a identificação (id, nome, documento); os demais campos vêm nulos (RN10).
+     * @description Cadastro completo do cliente, retornado nas operações administrativas de escrita.
      * @example {
      *       "id": 1,
      *       "usuario_id": 3,
@@ -1169,6 +1169,42 @@ export interface components {
       readonly criado_em: string;
       /** Format: date-time */
       readonly atualizado_em: string;
+    };
+    /**
+     * @description Dados do cliente nas consultas. Administrador e financeiro recebem o cadastro completo; o cliente recebe os dados completos do próprio cadastro. Ao motorista, a API devolve somente a identificação (id, nome e documento), e os demais campos ficam ausentes ou nulos (RN10).
+     * @example {
+     *       "id": 1,
+     *       "usuario_id": 3,
+     *       "nome": "Transportes Alfa Ltda",
+     *       "documento": "12345678000195",
+     *       "telefone": "3532220000",
+     *       "email_contato": "contato@alfa.example",
+     *       "ativo": true,
+     *       "criado_em": "2026-11-10T13:00:00Z",
+     *       "atualizado_em": "2026-11-10T13:00:00Z"
+     *     }
+     * @example {
+     *       "id": 1,
+     *       "nome": "Transportes Alfa Ltda",
+     *       "documento": "12345678000195"
+     *     }
+     */
+    ClienteConsulta: {
+      /** Format: int64 */
+      readonly id: number;
+      /** Format: int64 */
+      usuario_id?: number | null;
+      nome: string;
+      /** @description CPF ou CNPJ, somente dígitos. */
+      documento: string;
+      telefone?: string | null;
+      /** Format: email */
+      email_contato?: string | null;
+      ativo?: boolean | null;
+      /** Format: date-time */
+      readonly criado_em?: string | null;
+      /** Format: date-time */
+      readonly atualizado_em?: string | null;
     };
     /**
      * @example {
@@ -1228,7 +1264,7 @@ export interface components {
      *     }
      */
     ClientePagina: {
-      content: components["schemas"]["Cliente"][];
+      content: components["schemas"]["ClienteConsulta"][];
       /** @description Número da página, iniciando em 0. */
       page: number;
       size: number;
@@ -2560,7 +2596,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["Cliente"];
+          "application/json": components["schemas"]["ClienteConsulta"];
         };
       };
       400: components["responses"]["BadRequest"];

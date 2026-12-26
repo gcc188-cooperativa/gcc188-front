@@ -8,7 +8,7 @@ const doc = (d: string) =>
     : d.length === 11
       ? d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4")
       : d;
-export const clientesCfg = (escreve: boolean): CadastroCfg => ({
+export const clientesCfg = (escreve: boolean, completo = true): CadastroCfg => ({
   chave: "clientes",
   base: "/clientes",
   singular: "cliente",
@@ -20,8 +20,15 @@ export const clientesCfg = (escreve: boolean): CadastroCfg => ({
   colunas: [
     { t: "Nome", r: (r) => String(r.nome), o: (r) => String(r.nome) },
     { t: "Documento", r: (r) => doc(String(r.documento)) },
-    { t: "Telefone", r: (r) => String(r.telefone ?? "—") },
-    { t: "Situação", r: (r) => <SituacaoBadge r={{ ...r, ativo: r.ativo !== false }} /> },
+    ...(completo
+      ? [
+          { t: "Telefone", r: (r: Row) => String(r.telefone ?? "—") },
+          {
+            t: "Situação",
+            r: (r: Row) => <SituacaoBadge r={{ ...r, ativo: r.ativo !== false }} />,
+          },
+        ]
+      : []),
   ],
   secoes: [
     {
@@ -61,5 +68,8 @@ export const clientesCfg = (escreve: boolean): CadastroCfg => ({
   situacao: (id, ativo) =>
     api.PATCH("/clientes/{id}/situacao", { params: { path: { id } }, body: { ativo } }),
 });
-export const useClientesCfg = () => clientesCfg(useSession().user!.papel === "ADMINISTRADOR");
+export const useClientesCfg = () => {
+  const papel = useSession().user!.papel;
+  return clientesCfg(papel === "ADMINISTRADOR", papel !== "MOTORISTA");
+};
 export const ClientesPage = () => <CadastroLista cfg={useClientesCfg()} />;

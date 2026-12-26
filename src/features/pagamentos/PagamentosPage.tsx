@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { api, ok } from "../../shared/api/client";
+import { api, ok, type Schemas } from "../../shared/api/client";
 import { pode } from "../../shared/permissions";
 import { Data, Dinheiro, PageHeader, Paginacao, StatusBadge } from "../../shared/ui";
 import { numero } from "../../shared/ui/numero";
@@ -25,33 +25,62 @@ type P = {
 export const situacaoDe = (p: P) =>
   p.status === "PREVISTO" && p.data_vencimento < dayjs().format("YYYY-MM-DD") ? "ATRASO" : p.status;
 
-export function PagamentosPage() {
-  const papel = useSession().user!.papel,
-    acoes = usePagamentoAcoes();
-  const [page, setPage] = useState(0),
-    [sit, setSit] = useState("");
-  const q = {
-    page,
-    size: 20,
-    sort: "data_vencimento,asc",
-    ...(sit === "ATRASO" ? { em_atraso: true } : sit ? { status: sit as "PAGO" } : {}),
-  };
-  const { data } = useQuery({
-    queryKey: ["pagamentos", page, sit],
-    queryFn: async () => ok(await api.GET("/pagamentos", { params: { query: q } })),
-  });
-  const financeiro = papel === "ADMINISTRADOR" || papel === "FINANCEIRO",
-    verTaxa = pode.verTaxa(papel);
-  const mes = {
-    data_inicio: dayjs().startOf("month").format("YYYY-MM-DD"),
-    data_fim: dayjs().endOf("month").format("YYYY-MM-DD"),
-  };
-  const { data: res } = useQuery({
-    queryKey: ["rel-resumo", mes],
-    enabled: financeiro,
-    queryFn: async () =>
-      ok(await api.GET("/relatorios/resumo-financeiro", { params: { query: mes } })),
-  });
+function CabecalhoPagamentos({ papel }: { papel: Schemas["Papel"] }) {
+  return (
+    <PageHeader
+      title="Pagamentos"
+      sub={
+        pode.baixaRepasse(papel)
+          ? "Registre baixas e repasses. Ordene pela coluna Situação para ver os atrasos."
+          : "Parcelas dos contratos."
+      }
+    />
+  );
+}
+
+function FiltroSituacaoPagamentos({
+  sit,
+  onChange,
+}: {
+  sit: string;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <div className="fl">
+      <NativeSelect aria-label="Situação" value={sit} onChange={(e) => onChange(e.target.value)}>
+        <option value="">Situação: todas</option>
+        <option value="PREVISTO">Previsto</option>
+        <option value="PAGO">Pago</option>
+        <option value="REPASSADO">Repassado</option>
+        <option value="ATRASO">Em atraso</option>
+      </NativeSelect>
+    </div>
+  );
+}
+
+function ResumoRepasse({ res }: { res: Schemas["ResumoFinanceiro"] }) {
+  const liquido = numero(res.a_repassar) + numero(res.repassado);
+  const total = numero(res.taxas_arrecadadas) + liquido || 1;
+  return (
+    <div className="two">
+      <Donut
+        titulo="Divisão do valor recebido"
+        fatias={[
+          { nome: "Líquido", valor: liquido, cor: COR.l },
+          { nome: "Taxa", valor: res.taxas_arrecadadas, cor: COR.t },
+        ]}
+        centro={`${Math.round((numero(res.taxas_arrecadadas) / total) * 100)}%`}
+        sub="é taxa"
+      />
+    </div>
+  );
+}
+
+function colunasPagamentos(
+  papel: Schemas["Papel"],
+  acoes: ReturnType<typeof usePagamentoAcoes>,
+): Col<P>[] {
+  const verTaxa = pode.verTaxa(papel);
   const botoes = (p: P) => (
     <div className="acts">
       {acoes(p).map((a) => (
@@ -67,7 +96,7 @@ export function PagamentosPage() {
       ))}
     </div>
   );
-  const cols: Col<P>[] = [
+  return [
     {
       t: "Contrato",
       r: (p) => (
@@ -95,49 +124,50 @@ export function PagamentosPage() {
     { t: "Situação", r: (p) => <StatusBadge s={situacaoDe(p)} />, o: (p) => situacaoDe(p) },
     { t: "Ações", r: botoes },
   ];
+}
+
+function filtroPagamentos(page: number, sit: string) {
+  return {
+    page,
+    size: 20,
+    sort: "data_vencimento,asc",
+    ...(sit === "ATRASO" ? { em_atraso: true } : sit ? { status: sit as "PAGO" } : {}),
+  };
+}
+
+export function PagamentosPage() {
+  const papel = useSession().user!.papel,
+    acoes = usePagamentoAcoes();
+  const [page, setPage] = useState(0),
+    [sit, setSit] = useState("");
+  const q = filtroPagamentos(page, sit);
+  const { data } = useQuery({
+    queryKey: ["pagamentos", page, sit],
+    queryFn: async () => ok(await api.GET("/pagamentos", { params: { query: q } })),
+  });
+  const financeiro = papel === "ADMINISTRADOR" || papel === "FINANCEIRO";
+  const mes = {
+    data_inicio: dayjs().startOf("month").format("YYYY-MM-DD"),
+    data_fim: dayjs().endOf("month").format("YYYY-MM-DD"),
+  };
+  const { data: res } = useQuery({
+    queryKey: ["rel-resumo", mes],
+    enabled: financeiro,
+    queryFn: async () =>
+      ok(await api.GET("/relatorios/resumo-financeiro", { params: { query: mes } })),
+  });
+  const cols = colunasPagamentos(papel, acoes);
   return (
     <>
-      <PageHeader
-        title="Pagamentos"
-        sub={
-          pode.baixaRepasse(papel)
-            ? "Registre baixas e repasses. Ordene pela coluna Situação para ver os atrasos."
-            : "Parcelas dos contratos."
-        }
+      <CabecalhoPagamentos papel={papel} />
+      <FiltroSituacaoPagamentos
+        sit={sit}
+        onChange={(v) => {
+          setSit(v);
+          setPage(0);
+        }}
       />
-      <div className="fl">
-        <NativeSelect
-          aria-label="Situação"
-          value={sit}
-          onChange={(e) => {
-            setSit(e.target.value);
-            setPage(0);
-          }}
-        >
-          <option value="">Situação: todas</option>
-          <option value="PREVISTO">Previsto</option>
-          <option value="PAGO">Pago</option>
-          <option value="REPASSADO">Repassado</option>
-          <option value="ATRASO">Em atraso</option>
-        </NativeSelect>
-      </div>
-      {res && (
-        <div className="two">
-          <Donut
-            titulo="Divisão do valor recebido"
-            fatias={[
-              {
-                nome: "Líquido",
-                valor: numero(res.a_repassar) + numero(res.repassado),
-                cor: COR.l,
-              },
-              { nome: "Taxa", valor: res.taxas_arrecadadas, cor: COR.t },
-            ]}
-            centro={`${Math.round((numero(res.taxas_arrecadadas) / (numero(res.taxas_arrecadadas) + numero(res.a_repassar) + numero(res.repassado) || 1)) * 100)}%`}
-            sub="é taxa"
-          />
-        </div>
-      )}
+      {res && <ResumoRepasse res={res} />}
       <Tabela cols={cols} rows={data?.content ?? []} k={(p) => p.id} />
       {data?.content.length === 0 && <p className="sub">Nenhum pagamento no filtro atual.</p>}
       <Paginacao page={page} total={data?.total_pages ?? 0} onChange={setPage} />

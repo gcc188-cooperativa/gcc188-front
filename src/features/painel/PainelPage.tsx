@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { api, ok } from "../../shared/api/client";
+import { api, ok, type Schemas } from "../../shared/api/client";
 import { Data, Dinheiro, Kpi, Nota, PageHeader, Secao, StatusBadge } from "../../shared/ui";
 import { numero } from "../../shared/ui/numero";
 import { Acoes } from "../../shared/ui/acoes";
@@ -13,6 +13,38 @@ const saudacao = () => {
   const h = new Date().getHours();
   return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
 };
+
+function NotaPendentes({ pend }: { pend: number }) {
+  if (pend <= 0) return null;
+  return (
+    <Nota>
+      {pend} {pend === 1 ? "contrato aguarda" : "contratos aguardam"} a sua aprovação.{" "}
+      <Link to="/contratos">Revisar contratos</Link>
+    </Nota>
+  );
+}
+
+function KpisPainel({ i, pend }: { i: Schemas["Indicadores"]; pend: number }) {
+  return (
+    <div className="grid">
+      {i.contratos_pendentes_aprovacao !== undefined && (
+        <Kpi i="hour" l="Aguardando aprovação" v={pend} />
+      )}
+      {i.contratos_ativos !== undefined && (
+        <Kpi i="play" l="Contratos ativos" v={numero(i.contratos_ativos, 0)} />
+      )}
+      {i.pagamentos_a_receber && (
+        <Kpi i="coin" l="A receber" v={<Dinheiro v={i.pagamentos_a_receber.valor} />} />
+      )}
+      {i.pagamentos_a_repassar && (
+        <Kpi i="wallet" l="A repassar" v={<Dinheiro v={i.pagamentos_a_repassar.valor} />} c="l" />
+      )}
+      {i.pagamentos_em_atraso && (
+        <Kpi i="alert" l="Em atraso" v={numero(i.pagamentos_em_atraso.quantidade, 0)} c="d" />
+      )}
+    </div>
+  );
+}
 
 export function PainelPage() {
   const { user } = useSession(),
@@ -51,29 +83,8 @@ export function PainelPage() {
         title={`${saudacao()}, ${user!.nome.split(" ")[0]}`}
         sub="Resumo do que precisa da sua atenção hoje."
       />
-      {pend > 0 && (
-        <Nota>
-          {pend} {pend === 1 ? "contrato aguarda" : "contratos aguardam"} a sua aprovação.{" "}
-          <Link to="/contratos">Revisar contratos</Link>
-        </Nota>
-      )}
-      <div className="grid">
-        {i.contratos_pendentes_aprovacao !== undefined && (
-          <Kpi i="hour" l="Aguardando aprovação" v={pend} />
-        )}
-        {i.contratos_ativos !== undefined && (
-          <Kpi i="play" l="Contratos ativos" v={numero(i.contratos_ativos, 0)} />
-        )}
-        {i.pagamentos_a_receber && (
-          <Kpi i="coin" l="A receber" v={<Dinheiro v={i.pagamentos_a_receber.valor} />} />
-        )}
-        {i.pagamentos_a_repassar && (
-          <Kpi i="wallet" l="A repassar" v={<Dinheiro v={i.pagamentos_a_repassar.valor} />} c="l" />
-        )}
-        {i.pagamentos_em_atraso && (
-          <Kpi i="alert" l="Em atraso" v={numero(i.pagamentos_em_atraso.quantidade, 0)} c="d" />
-        )}
-      </div>
+      <NotaPendentes pend={pend} />
+      <KpisPainel i={i} pend={pend} />
       <Secao
         t="Próximos vencimentos"
         aside={<Link to="/pagamentos">Ver todos os pagamentos</Link>}
