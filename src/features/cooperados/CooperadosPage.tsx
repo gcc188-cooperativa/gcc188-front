@@ -28,23 +28,39 @@ export const cooperadosCfg: CadastroCfg = {
     {
       titulo: "Dados do cooperado",
       campos: [
-        { name: "nome", label: "Nome completo" },
-        { name: "cpf", label: "CPF (somente dígitos)" },
-        { name: "matricula", label: "Matrícula" },
-        { name: "telefone", label: "Telefone" },
-        { name: "data_ingresso", label: "Data de ingresso", type: "date" },
+        { name: "nome", label: "Nome completo", regra: { obrigatorio: true, max: 120 } },
+        {
+          name: "cpf",
+          label: "CPF (somente dígitos)",
+          regra: { obrigatorio: true, formato: "cpf" },
+        },
+        { name: "matricula", label: "Matrícula", regra: { obrigatorio: true, max: 20 } },
+        { name: "telefone", label: "Telefone", regra: { formato: "telefone", max: 20 } },
+        {
+          name: "data_ingresso",
+          label: "Data de ingresso",
+          type: "date",
+          regra: { obrigatorio: true, formato: "data" },
+        },
       ],
     },
     {
       titulo: "Acesso ao sistema",
       campos: [
-        { name: "usuario.email", label: "E-mail de acesso", type: "email", criacao: true },
+        {
+          name: "usuario.email",
+          label: "E-mail de acesso",
+          type: "email",
+          criacao: true,
+          regra: { obrigatorio: true, formato: "email", max: 160 },
+        },
         {
           name: "usuario.senha",
           label: "Senha temporária",
           type: "password",
           criacao: true,
           hint: "A pessoa troca a senha no primeiro acesso.",
+          regra: { obrigatorio: true, senha: true },
         },
       ],
     },

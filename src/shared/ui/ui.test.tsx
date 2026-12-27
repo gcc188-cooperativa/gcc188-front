@@ -164,6 +164,34 @@ describe("cobertura adicional", () => {
     aplicarErros({ setErrors: () => {} }, { title: "erro", status: 400 });
   });
 });
+describe("diálogo de confirmação com validação", () => {
+  it("valida o campo com a regra informada", async () => {
+    const u = userEvent.setup();
+    const aoConfirmar = vi.fn();
+    render(<div />);
+    confirmar({
+      titulo: "Redefinir?",
+      campo: {
+        rotulo: "Senha temporária",
+        tipo: "password",
+        validar: (v) => (v.length < 12 ? "Use ao menos 12 caracteres." : null),
+      },
+      aoConfirmar,
+    });
+    const campo = await screen.findByLabelText("Senha temporária");
+    await u.type(campo, "curta");
+    expect(await screen.findByText("Use ao menos 12 caracteres.")).not.toBeNull();
+    expect((screen.getByRole("button", { name: "Confirmar" }) as HTMLButtonElement).disabled).toBe(
+      true,
+    );
+    await u.type(campo, "-mais-longa");
+    expect((screen.getByRole("button", { name: "Confirmar" }) as HTMLButtonElement).disabled).toBe(
+      false,
+    );
+    await u.click(screen.getByRole("button", { name: "Confirmar" }));
+    expect(aoConfirmar).toHaveBeenCalledWith("curta-mais-longa");
+  });
+});
 describe("paginação e formulário", () => {
   it("Paginacao navega", async () => {
     const u = userEvent.setup();

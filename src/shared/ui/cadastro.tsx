@@ -11,6 +11,7 @@ import { Icone } from "./icons";
 import { Cartao, PageHeader, Paginacao, StatusBadge } from "./index";
 import { Tabela, type Col } from "./tabela";
 import { toast } from "./toast";
+import { validarCampo, type RegraCampo } from "./validacao";
 
 export type Row = { id: number; ativo: boolean; [k: string]: unknown };
 export type CampoCfg = {
@@ -20,6 +21,7 @@ export type CampoCfg = {
   criacao?: boolean;
   opcoes?: Op[];
   hint?: string;
+  regra?: RegraCampo;
 };
 export type CadastroCfg = {
   chave: string;
@@ -203,6 +205,17 @@ export const SituacaoBadge = ({ r }: { r: Row }) => (
 
 type Secao = CadastroCfg["secoes"][number];
 
+function validarSecoes(secoes: Secao[], valores: Valores) {
+  const erros: Record<string, string> = {};
+  secoes.forEach((s) =>
+    s.campos.forEach((c) => {
+      const erro = validarCampo(get(valores, c.name), c.regra, c.label);
+      if (erro) erros[c.name] = erro;
+    }),
+  );
+  return erros;
+}
+
 function SecoesForm({ secoes, form }: { secoes: Secao[]; form: UseFormReturnType<Valores> }) {
   return (
     <>
@@ -245,7 +258,8 @@ export function CadastroForm({ cfg }: { cfg: CadastroCfg }) {
     secoes.forEach((s) => s.campos.forEach((c) => set(v, c.name, "")));
     return v;
   }, [secoes]);
-  const form = useForm<Valores>({ initialValues: iniciais });
+  const validar = useMemo(() => (v: Valores) => validarSecoes(secoes, v), [secoes]);
+  const form = useForm<Valores>({ initialValues: iniciais, validate: validar });
   // useForm devolve um objeto novo a cada renderização; a ref evita recriar o efeito sem
   // adicionar `form` às dependências e sobrescrever edições em andamento.
   const formRef = useRef(form);

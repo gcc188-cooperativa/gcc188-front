@@ -8,6 +8,50 @@ const doc = (d: string) =>
     : d.length === 11
       ? d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4")
       : d;
+const SECOES: CadastroCfg["secoes"] = [
+  {
+    titulo: "Dados do cliente",
+    campos: [
+      {
+        name: "nome",
+        label: "Nome ou razão social",
+        regra: { obrigatorio: true, max: 120 },
+      },
+      {
+        name: "documento",
+        label: "CPF ou CNPJ (somente dígitos)",
+        regra: { obrigatorio: true, formato: "documento" },
+      },
+      { name: "telefone", label: "Telefone", regra: { formato: "telefone", max: 20 } },
+      {
+        name: "email_contato",
+        label: "E-mail de contato",
+        type: "email",
+        regra: { formato: "email", max: 160 },
+      },
+    ],
+  },
+  {
+    titulo: "Acesso ao sistema",
+    campos: [
+      {
+        name: "usuario.email",
+        label: "E-mail de acesso",
+        type: "email",
+        criacao: true,
+        regra: { obrigatorio: true, formato: "email", max: 160 },
+      },
+      {
+        name: "usuario.senha",
+        label: "Senha temporária",
+        type: "password",
+        criacao: true,
+        hint: "A pessoa troca a senha no primeiro acesso.",
+        regra: { obrigatorio: true, senha: true },
+      },
+    ],
+  },
+];
 export const clientesCfg = (escreve: boolean, completo = true): CadastroCfg => ({
   chave: "clientes",
   base: "/clientes",
@@ -30,30 +74,7 @@ export const clientesCfg = (escreve: boolean, completo = true): CadastroCfg => (
         ]
       : []),
   ],
-  secoes: [
-    {
-      titulo: "Dados do cliente",
-      campos: [
-        { name: "nome", label: "Nome ou razão social" },
-        { name: "documento", label: "CPF ou CNPJ (somente dígitos)" },
-        { name: "telefone", label: "Telefone" },
-        { name: "email_contato", label: "E-mail de contato", type: "email" },
-      ],
-    },
-    {
-      titulo: "Acesso ao sistema",
-      campos: [
-        { name: "usuario.email", label: "E-mail de acesso", type: "email", criacao: true },
-        {
-          name: "usuario.senha",
-          label: "Senha temporária",
-          type: "password",
-          criacao: true,
-          hint: "A pessoa troca a senha no primeiro acesso.",
-        },
-      ],
-    },
-  ],
+  secoes: SECOES,
   listar: async ({ page, busca, ativo }) =>
     ok(
       await api.GET("/clientes", {

@@ -6,7 +6,7 @@ import { http, HttpResponse } from "msw";
 import { server } from "../mocks/server";
 import { ADM, MOT, renderApp } from "../test/utils";
 import { CadastroForm } from "../shared/ui/cadastro";
-import { ClientesPage } from "./clientes/ClientesPage";
+import { ClientesPage, clientesCfg } from "./clientes/ClientesPage";
 import { CooperadosPage, cooperadosCfg } from "./cooperados/CooperadosPage";
 import { UsuariosPage } from "./usuarios/UsuariosPage";
 import { DespesaFormPage } from "./despesas/DespesaFormPage";
@@ -104,6 +104,55 @@ describe("cadastros adicionais", () => {
     await u.click(await screen.findByRole("menuitem", { name: "Inativar" }));
     await u.click(await screen.findByRole("button", { name: "Confirmar" }));
     expect(await screen.findByText("Carlos Mendes")).not.toBeNull();
+  });
+});
+describe("validação por expressão regular nos cadastros", () => {
+  it("impede salvar cooperado com CPF, telefone, e-mail e senha inválidos", async () => {
+    renderApp(
+      <Routes>
+        <Route path="/cooperados/novo" element={<CadastroForm cfg={cooperadosCfg} />} />
+      </Routes>,
+      { como: ADM, rota: "/cooperados/novo" },
+    );
+    const u = userEvent.setup();
+    await u.type(await screen.findByLabelText(/Nome completo/), "Paulo Nunes");
+    await u.type(screen.getByLabelText(/Matrícula/), "0099");
+    await u.type(screen.getByLabelText(/CPF/), "123");
+    await u.type(screen.getByLabelText(/Telefone/), "abc");
+    await u.type(screen.getByLabelText(/Data de ingresso/), "2026-01-10");
+    await u.type(screen.getByLabelText(/E-mail de acesso/), "invalido");
+    await u.type(screen.getByLabelText(/Senha temporária/), "curta");
+    await u.click(screen.getByRole("button", { name: "Salvar cadastro" }));
+    expect(
+      await screen.findByText("Informe um CPF com 11 dígitos, somente números."),
+    ).not.toBeNull();
+    expect(screen.getByText("Informe um telefone válido com DDD.")).not.toBeNull();
+    expect(screen.getByText("Informe um e-mail válido.")).not.toBeNull();
+    expect(screen.getByText("Use ao menos 12 caracteres.")).not.toBeNull();
+    expect(screen.queryByText("Cadastro salvo.")).toBeNull();
+  });
+  it("aceita CNPJ válido e rejeita documento inválido no cadastro de cliente", async () => {
+    renderApp(
+      <Routes>
+        <Route path="/clientes/novo" element={<CadastroForm cfg={clientesCfg(true)} />} />
+      </Routes>,
+      { como: ADM, rota: "/clientes/novo" },
+    );
+    const u = userEvent.setup();
+    await u.type(await screen.findByLabelText(/Nome ou razão social/), "Nova Empresa");
+    await u.type(screen.getByLabelText(/CPF ou CNPJ/), "123");
+    await u.type(screen.getByLabelText(/E-mail de contato/), "contato@empresa.example");
+    await u.type(screen.getByLabelText(/E-mail de acesso/), "acesso@empresa.example");
+    await u.type(screen.getByLabelText(/Senha temporária/), "uma-senha-longa-1");
+    await u.click(screen.getByRole("button", { name: "Salvar cadastro" }));
+    expect(
+      await screen.findByText("Informe um CPF (11 dígitos) ou CNPJ (14 dígitos), somente números."),
+    ).not.toBeNull();
+    const doc = screen.getByLabelText(/CPF ou CNPJ/);
+    await u.clear(doc);
+    await u.type(doc, "12345678000195");
+    await u.click(screen.getByRole("button", { name: "Salvar cadastro" }));
+    expect(await screen.findByText("Cadastro salvo.")).not.toBeNull();
   });
 });
 describe("cadastros adicionais", () => {

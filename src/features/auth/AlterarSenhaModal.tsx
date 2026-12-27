@@ -3,6 +3,7 @@ import { useForm } from "@mantine/form";
 import { api } from "../../shared/api/client";
 import { Campo, aplicarErros } from "../../shared/ui/form";
 import { toast } from "../../shared/ui/toast";
+import { validarSenha } from "../../shared/ui/validacao";
 
 const VAZIO = { senha_atual: "", nova_senha: "", repetir_senha: "" };
 
@@ -12,7 +13,7 @@ export function AlterarSenhaModal({ opened, onClose }: { opened: boolean; onClos
     initialValues: VAZIO,
     validate: {
       senha_atual: (v) => (v ? null : "Informe a senha atual."),
-      nova_senha: (v) => (v.length >= 12 ? null : "Use ao menos 12 caracteres."),
+      nova_senha: validarSenha,
       repetir_senha: (v, values) => (v === values.nova_senha ? null : "As senhas não coincidem."),
     },
   });

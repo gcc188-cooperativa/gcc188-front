@@ -9,6 +9,7 @@ import { CATEGORIA, Cartao, PageHeader } from "../../shared/ui";
 import { Campo, Seg, aplicarErros, type Op } from "../../shared/ui/form";
 import { Icone } from "../../shared/ui/icons";
 import { toast } from "../../shared/ui/toast";
+import { validarCampo } from "../../shared/ui/validacao";
 import { useSession } from "../auth/session";
 
 const VAZIO = {
@@ -122,6 +123,23 @@ function AcoesDespesa() {
   );
 }
 
+function validarDespesa(v: V, mot: boolean) {
+  const erros: Record<string, string> = {};
+  const descricao = validarCampo(v.descricao, { obrigatorio: true, max: 300 }, "Descrição");
+  if (descricao) erros.descricao = descricao;
+  const data = validarCampo(v.data_despesa, { obrigatorio: true, formato: "data" }, "Data");
+  if (data) erros.data_despesa = data;
+  const valor = validarCampo(v.valor, { obrigatorio: true }, "Valor");
+  if (valor) erros.valor = valor;
+  else if (!Number.isFinite(Number(v.valor)) || Number(v.valor) <= 0)
+    erros.valor = "Informe um valor maior que zero.";
+  if (v.origem === "COOPERADO" && !mot) {
+    const cooperado = validarCampo(v.cooperado_id, { obrigatorio: true }, "Cooperado");
+    if (cooperado) erros.cooperado_id = cooperado;
+  }
+  return erros;
+}
+
 export function DespesaFormPage() {
   const id = Number(useParams().id) || null,
     nav = useNavigate(),
@@ -129,6 +147,7 @@ export function DespesaFormPage() {
     mot = user!.papel === "MOTORISTA";
   const form = useForm<V>({
     initialValues: { ...VAZIO, origem: mot ? "COOPERADO" : "COOPERATIVA" },
+    validate: (v) => validarDespesa(v, mot),
   });
   const coops = useCooperados(!mot);
   const coopId = mot ? user!.vinculo_id : Number(form.values.cooperado_id) || null;

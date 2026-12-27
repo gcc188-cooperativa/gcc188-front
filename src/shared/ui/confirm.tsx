@@ -6,12 +6,17 @@ export type CfgConfirmar = {
   titulo: string;
   mensagem?: string;
   perigo?: boolean;
-  campo?: { rotulo: string; tipo?: string };
+  campo?: { rotulo: string; tipo?: string; validar?: (valor: string) => string | null };
   aoConfirmar: (texto: string) => void | Promise<void>;
 };
 
+function erroDoCampo(campo: CfgConfirmar["campo"], texto: string) {
+  return texto ? (campo?.validar?.(texto) ?? null) : null;
+}
+
 function Corpo({ c, id }: { c: CfgConfirmar; id: string }) {
   const [txt, setTxt] = useState("");
+  const erro = erroDoCampo(c.campo, txt);
   return (
     <>
       <p style={{ margin: "0 0 12px" }}>
@@ -24,6 +29,7 @@ function Corpo({ c, id }: { c: CfgConfirmar; id: string }) {
           label={c.campo.rotulo}
           type={c.campo.tipo ?? "text"}
           value={txt}
+          error={erro}
           onChange={(e) => setTxt(e.currentTarget.value)}
         />
       )}
@@ -34,7 +40,7 @@ function Corpo({ c, id }: { c: CfgConfirmar; id: string }) {
         <Button
           variant="default"
           className={`bt ${c.perigo ? "danger" : "pri"}`}
-          disabled={!!c.campo && !txt.trim()}
+          disabled={!!c.campo && (!txt.trim() || !!erro)}
           onClick={() => {
             modals.close(id);
             void c.aoConfirmar(txt.trim());

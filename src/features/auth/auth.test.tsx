@@ -23,6 +23,18 @@ async function abrirModalSenha(u: ReturnType<typeof userEvent.setup>) {
   return screen.findByRole("dialog");
 }
 describe("autenticação", () => {
+  it("valida formato de e-mail e campos obrigatórios antes de chamar a API", async () => {
+    renderApp(<App />, { porta: false });
+    const u = userEvent.setup();
+    await u.click(await screen.findByRole("button", { name: "Entrar" }));
+    expect(await screen.findByText("Informe e-mail.")).not.toBeNull();
+    expect(screen.getByText("Informe senha.")).not.toBeNull();
+    await u.type(screen.getByLabelText(/E-mail/), "email-invalido");
+    await u.type(screen.getByLabelText(/Senha/), "senha-correta-123");
+    await u.click(screen.getByRole("button", { name: "Entrar" }));
+    expect(await screen.findByText("Informe um e-mail válido.")).not.toBeNull();
+    expect(screen.queryByText("Credenciais inválidas.")).toBeNull();
+  });
   it("mostra erro com credenciais inválidas", async () => {
     renderApp(<App />, { porta: false });
     await entrar("fin@coop.example", "errada");
