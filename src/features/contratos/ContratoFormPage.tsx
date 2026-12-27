@@ -9,6 +9,7 @@ import { Cartao, Nota, PageHeader, reais } from "../../shared/ui";
 import { Campo, aplicarErros, type Op } from "../../shared/ui/form";
 import { Icone } from "../../shared/ui/icons";
 import { toast } from "../../shared/ui/toast";
+import { validarCampo } from "../../shared/ui/validacao";
 import { useSession } from "../auth/session";
 
 const VAZIO = {
@@ -209,6 +210,31 @@ function AcoesContrato({
   );
 }
 
+function validarContrato(v: V, mot: boolean) {
+  const erros: Record<string, string> = {};
+  const validar = (
+    campo: string,
+    valor: string,
+    rotulo: string,
+    regra: Parameters<typeof validarCampo>[1],
+  ) => {
+    const erro = validarCampo(valor, regra, rotulo);
+    if (erro) erros[campo] = erro;
+  };
+  validar("cliente_id", v.cliente_id, "Cliente", { obrigatorio: true });
+  if (!mot) validar("cooperado_id", v.cooperado_id, "Cooperado", { obrigatorio: true });
+  validar("descricao", v.descricao, "Descrição do serviço", { obrigatorio: true, max: 500 });
+  validar("valor_total", v.valor_total, "Valor total", { obrigatorio: true });
+  validar("data_inicio", v.data_inicio, "Início", { obrigatorio: true, formato: "data" });
+  if (v.data_fim) validar("data_fim", v.data_fim, "Fim da vigência", { formato: "data" });
+  if (v.modalidade === "MENSAL") {
+    validar("num_parcelas", v.num_parcelas, "Parcelas", { obrigatorio: true });
+    validar("dia_vencimento", v.dia_vencimento, "Dia do vencimento", { obrigatorio: true });
+  }
+  validar("taxa_valor", v.taxa_valor, "Valor da taxa", { obrigatorio: true });
+  return erros;
+}
+
 function CabecalhoContrato({ id }: { id: number | null }) {
   return (
     <PageHeader
@@ -218,12 +244,19 @@ function CabecalhoContrato({ id }: { id: number | null }) {
   );
 }
 
+function useContratoForm(mot: boolean) {
+  return useForm<V>({
+    initialValues: VAZIO,
+    validate: (v) => validarContrato(v, mot),
+  });
+}
+
 export function ContratoFormPage() {
   const id = Number(useParams().id) || null,
     nav = useNavigate(),
     { user } = useSession(),
     mot = user!.papel === "MOTORISTA";
-  const form = useForm<V>({ initialValues: VAZIO });
+  const form = useContratoForm(mot);
   const coops = useCooperados(!mot),
     clientes = useClientes();
   const { data: atual } = useQuery({

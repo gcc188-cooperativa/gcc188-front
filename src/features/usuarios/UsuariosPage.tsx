@@ -3,6 +3,7 @@ import { PAPEL } from "../../shared/ui";
 import { CadastroLista, SituacaoBadge, type CadastroCfg, type Row } from "../../shared/ui/cadastro";
 import { confirmar } from "../../shared/ui/confirm";
 import { toast } from "../../shared/ui/toast";
+import { validarSenha } from "../../shared/ui/validacao";
 
 const papeis = Object.entries(PAPEL).map(([value, label]) => ({
   value: value as never as string,
@@ -27,15 +28,21 @@ export const usuariosCfg: CadastroCfg = {
     {
       titulo: "Dados do usuário",
       campos: [
-        { name: "nome", label: "Nome" },
-        { name: "email", label: "E-mail", type: "email" },
-        { name: "papel", label: "Papel", opcoes: papeis },
+        { name: "nome", label: "Nome", regra: { obrigatorio: true, max: 120 } },
+        {
+          name: "email",
+          label: "E-mail",
+          type: "email",
+          regra: { obrigatorio: true, formato: "email", max: 160 },
+        },
+        { name: "papel", label: "Papel", opcoes: papeis, regra: { obrigatorio: true } },
         {
           name: "senha",
           label: "Senha temporária",
           type: "password",
           criacao: true,
           hint: "Mínimo de 12 caracteres. A pessoa troca no primeiro acesso.",
+          regra: { obrigatorio: true, senha: true },
         },
       ],
     },
@@ -63,7 +70,11 @@ export const usuariosCfg: CadastroCfg = {
         confirmar({
           titulo: "Redefinir senha?",
           mensagem: "A pessoa precisará trocar a senha no próximo acesso.",
-          campo: { rotulo: "Senha temporária (mínimo 12 caracteres)", tipo: "password" },
+          campo: {
+            rotulo: "Senha temporária (mínimo 12 caracteres)",
+            tipo: "password",
+            validar: validarSenha,
+          },
           aoConfirmar: async (senha_temporaria) => {
             const x = await api.POST("/usuarios/{id}/redefinicao-senha", {
               params: { path: { id: r.id } },
