@@ -788,6 +788,8 @@ export interface paths {
     /**
      * Pagamentos em atraso agrupados
      * @description **Papéis:** ADMINISTRADOR, FINANCEIRO.
+     *
+     *     Considera pagamentos com situação PREVISTO, vencimento entre `data_inicio` e `data_fim` (inclusive) e anterior à data de referência (hoje).
      */
     get: operations["obterInadimplencia"];
     put?: never;
@@ -1874,6 +1876,7 @@ export interface components {
       valor_total: number;
     };
     /**
+     * @description Pagamentos em atraso no período consultado, agrupados por Cliente e por Cooperado.
      * @example {
      *       "referencia": "2026-12-06",
      *       "quantidade_total": 2,
@@ -3426,7 +3429,12 @@ export interface operations {
   };
   obterInadimplencia: {
     parameters: {
-      query?: never;
+      query: {
+        /** @description Início do período (inclusive) para a data de vencimento. */
+        data_inicio: string;
+        /** @description Fim do período (inclusive) para a data de vencimento. */
+        data_fim: string;
+      };
       header?: never;
       path?: never;
       cookie?: never;

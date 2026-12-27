@@ -242,35 +242,88 @@ function Extrato({ q }: { q: Per }) {
     </>
   );
 }
-function Inadimplencia() {
-  const { data: r } = useQuery({
-    queryKey: ["rel-inad"],
-    queryFn: async () => ok(await api.GET("/relatorios/inadimplencia")),
-  });
-  if (!r) return null;
-  if (!r.por_cliente.length) return <div className="card sub">Nenhum pagamento em atraso.</div>;
+type GrupoInadimplencia = {
+  id: number;
+  nome: string;
+  quantidade: number;
+  valor_total: number;
+};
+
+function GrupoInadimplencia({
+  titulo,
+  rotulo,
+  itens,
+}: {
+  titulo: string;
+  rotulo: string;
+  itens: GrupoInadimplencia[];
+}) {
   return (
     <>
       <Donut
-        titulo="Valor em atraso por cliente"
-        centro={String(r.por_cliente.reduce((s, c) => s + c.quantidade, 0))}
+        titulo={titulo}
+        centro={String(itens.reduce((s, c) => s + c.quantidade, 0))}
         sub="títulos"
-        fatias={r.por_cliente.map((c, i) => ({
-          nome: c.cliente.nome,
+        fatias={itens.map((c, i) => ({
+          nome: c.nome,
           valor: c.valor_total,
           cor: COR.d,
           op: OP[i % 4],
         }))}
       />
       <Tabela
-        rows={r.por_cliente}
-        k={(c) => c.cliente.id}
+        rows={itens}
+        k={(c) => c.id}
         cols={[
-          { t: "Cliente", r: (c) => c.cliente.nome, o: (c) => c.cliente.nome },
+          { t: rotulo, r: (c) => c.nome, o: (c) => c.nome },
           { t: "Parcelas em atraso", r: (c) => c.quantidade, o: (c) => c.quantidade },
-          { t: "Valor", r: (c) => <Dinheiro v={c.valor_total} c="d" />, o: (c) => c.valor_total },
+          {
+            t: "Valor",
+            r: (c) => <Dinheiro v={c.valor_total} c="d" />,
+            o: (c) => c.valor_total,
+          },
         ]}
       />
+    </>
+  );
+}
+
+function Inadimplencia({ q }: { q: Per }) {
+  const { data: r } = useQuery({
+    queryKey: ["rel-inad", q],
+    queryFn: async () => ok(await api.GET("/relatorios/inadimplencia", { params: { query: q } })),
+  });
+  if (!r) return null;
+  if (!r.por_cliente.length && !r.por_cooperado.length)
+    return <div className="card sub">Nenhum pagamento em atraso no período.</div>;
+  const clientes = r.por_cliente.map((c) => ({
+    id: c.cliente.id,
+    nome: c.cliente.nome,
+    quantidade: c.quantidade,
+    valor_total: c.valor_total,
+  }));
+  const cooperados = r.por_cooperado.map((c) => ({
+    id: c.cooperado.id,
+    nome: c.cooperado.nome,
+    quantidade: c.quantidade,
+    valor_total: c.valor_total,
+  }));
+  return (
+    <>
+      {clientes.length > 0 && (
+        <GrupoInadimplencia
+          titulo="Valor em atraso por cliente"
+          rotulo="Cliente"
+          itens={clientes}
+        />
+      )}
+      {cooperados.length > 0 && (
+        <GrupoInadimplencia
+          titulo="Valor em atraso por cooperado"
+          rotulo="Cooperado"
+          itens={cooperados}
+        />
+      )}
     </>
   );
 }
@@ -320,7 +373,7 @@ export function RelatoriosPage() {
           <Extrato q={q} />
         </Tabs.Panel>
         <Tabs.Panel value="atraso">
-          <Inadimplencia />
+          <Inadimplencia q={q} />
         </Tabs.Panel>
       </Tabs>
     </>

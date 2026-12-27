@@ -489,19 +489,38 @@ export const handlers = [
       saldo: r2(tx - dc),
     });
   }),
-  GET("/relatorios/inadimplencia", () => {
-    const atrasados = db.pagamentos.filter(
-        (p) => p.status === "PREVISTO" && p.data_vencimento < hoje(),
+  GET("/relatorios/inadimplencia", (i) => {
+    const q = qs(i),
+      ini = q.get("data_inicio"),
+      fim = q.get("data_fim"),
+      atrasados = db.pagamentos.filter(
+        (p) =>
+          p.status === "PREVISTO" &&
+          p.data_vencimento < hoje() &&
+          (!ini || p.data_vencimento >= ini) &&
+          (!fim || p.data_vencimento <= fim),
       ),
-      por = new Map<number, number[]>();
+      porCliente = new Map<number, number[]>(),
+      porCooperado = new Map<number, number[]>();
     atrasados.forEach((p) => {
-      const cid = db.contratos.find((c) => c.id === p.contrato_id)!.cliente_id;
-      por.set(cid, [...(por.get(cid) ?? []), p.valor_bruto]);
+      const c = db.contratos.find((x) => x.id === p.contrato_id)!;
+      porCliente.set(c.cliente_id, [...(porCliente.get(c.cliente_id) ?? []), p.valor_bruto]);
+      porCooperado.set(c.cooperado_id, [
+        ...(porCooperado.get(c.cooperado_id) ?? []),
+        p.valor_bruto,
+      ]);
     });
     return HttpResponse.json({
-      por_cooperado: [],
-      por_cliente: [...por].map(([cid, v]) => ({
+      referencia: hoje(),
+      quantidade_total: atrasados.length,
+      valor_total: soma(atrasados, "valor_bruto"),
+      por_cliente: [...porCliente].map(([cid, v]) => ({
         cliente: db.clientes.find((c) => c.id === cid),
+        quantidade: v.length,
+        valor_total: r2(v.reduce((s, x) => s + x, 0)),
+      })),
+      por_cooperado: [...porCooperado].map(([coid, v]) => ({
+        cooperado: db.cooperados.find((c) => c.id === coid),
         quantidade: v.length,
         valor_total: r2(v.reduce((s, x) => s + x, 0)),
       })),
